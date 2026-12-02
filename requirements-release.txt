@@ -1,0 +1,6 @@
+# Environnement de démonstration Windows Python 3.12.
+# Conserver les contraintes propres aux sous-modules (tester pip check).
+-r agent1_release/requirements.txt
+-r agent2_m4/requirements.txt
+-r agent3_m5/requirements.txt
+-r agent3_m5/requirements-vector.txt

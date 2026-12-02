@@ -1,0 +1,86 @@
+# Python and local environment
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated databases, logs and local working state
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.db
+**/chroma_db/
+**/logs/
+**/last_run.json
+**/last_collection.json
+**/data/raw/
+**/data/staging/
+**/data/off_split/
+**/data/inbox/
+**/data/archive/
+**/data/index.jsonl
+**/data/vector_manifest.json
+agent3_m5/data/
+agent_v1/data/
+M2/data/
+M3/data/
+M3/release_final_20261202/frozen_models/
+*.pdf
+**/*.manifest.json
+*.bak
+*.tmp
+*.zip
+*.7z
+*.rar
+
+# Publication gate: validate redistribution before selectively force-adding
+# required datasets or model weights. These files ARE copied locally.
+*.csv
+*.tsv
+*.jsonl
+*.parquet
+*.feather
+*.xlsx
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.pt
+*.pth
+*.h5
+*.keras
+*.safetensors
+*.cbm
+*.bin
+*.npz
+*.npy
+
+# Assembly verification inventory contains local file names and paths
+release_review/
+
+# BEGIN SILLAGE PUBLIC RELEASE SAFETY
+**/.env
+**/.env.*
+!**/.env.example
+**/private_raw/
+**/data/raw/
+**/chroma_db/
+**/collection.lock
+**/catalog.sqlite3
+**/vector_store/
+**/*.sqlite3-wal
+**/*.sqlite3-shm
+release_review/
+*.bak
+*.zip
+# END SILLAGE PUBLIC RELEASE SAFETY

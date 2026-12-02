@@ -1,0 +1,397 @@
+% !TeX program = pdflatex
+% Rapport technique SILLAGE M3, 2 decembre 2026.
+% Compilation : latexmk -pdf -interaction=nonstopmode RAPPORT_ACADEMIQUE_SILLAGE_M3_V1_V2.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=25mm,bottom=26mm,left=27mm,right=27mm}
+\usepackage{setspace}
+\setstretch{1.13}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\definecolor{bleunuit}{HTML}{223B50}
+\definecolor{grisfonce}{HTML}{424B53}
+\definecolor{grismoyen}{HTML}{8C949B}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks,pdfauthor={Equipe SILLAGE -- Groupe 22},pdftitle={SILLAGE -- Module M3 : du CNN 1D a la prediction de persistance},pdfsubject={Rapport technique academique au 2 decembre 2026}]{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{url}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\titleformat{\section}{\large\bfseries\color{bleunuit}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{grisfonce}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.3em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily SILLAGE \textbar{} MODULE M3}
+\fancyhead[R]{\footnotesize\sffamily NOTE TECHNIQUE \textbar{} 02.12.2026}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.14}
+\emergencystretch=2em
+\newcommand{\iid}{\textit{i.e.}\,}
+\newcommand{\source}[1]{\textsuperscript{\textcolor{bleunuit}{\footnotesize[#1]}}}
+\newcommand{\inlinepath}[1]{\begingroup\footnotesize\ttfamily\nolinkurl{#1}\endgroup}
+\newcommand{\dat}{\textsc{GT150}}
+\newcommand{\conf}[1]{\textsf{#1}}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{18mm}
+{\sffamily\large\bfseries ÉQUIPE SILLAGE\par}
+\vspace{2mm}
+{\color{bleunuit}\noindent\rule{\textwidth}{1.1pt}\par}
+\vspace{14mm}
+{\Huge\bfseries Module M3\par}
+\vspace{3mm}
+{\LARGE Du CNN temporel à la prédiction de persistance\par}
+\vspace{8mm}
+{\large\color{grisfonce}Développement, validations réalisées, intégration M1--M2 et trajectoire vers l'agent LLM/RAG\par}
+\vspace{17mm}
+\begin{tabular}{@{}p{42mm}p{95mm}@{}}
+\toprule
+\textbf{Nature} & Rapport technique interne de développement\\
+\textbf{Périmètre} & M3 phases 1 et 2, CNN V1, intégration M1--M2--M3, M3 V2 persistance\\
+\textbf{Données} & Google Trends GT150 réel, janvier 2019 -- octobre 2026\\
+\textbf{État} & Candidats expérimentaux validés en développement ; TEST final non ouvert\\
+\textbf{Équipe} & SILLAGE -- Hackathon Givaudan, groupe 22\\
+\textbf{Date d'arrêté} & 2 décembre 2026\\
+\bottomrule
+\end{tabular}
+\vfill
+{\small\bfseries Note de portée.} {\small Les résultats quantifient la prévision d'un \emph{indice relatif d'intérêt dans les recherches} et un proxy de persistance à six mois. Ils ne constituent ni des prévisions de ventes, ni une certification de performance commerciale. Les résultats des 23 concepts TEST de M3 n'ont pas été consultés.}\par
+\vspace{4mm}
+{\color{bleunuit}\noindent\rule{\textwidth}{0.6pt}\par}
+{\footnotesize\color{grisfonce}Version documentaire 1.0 --- rapports, métriques et manifestes disponibles au 02.12.2026.}
+\clearpage
+\begin{abstract}
+\noindent Le module M3 de SILLAGE transforme des trajectoires mensuelles d'intérêt Google Trends en prévisions quantitatives, puis en indicateurs opérationnels de persistance destinés à un agent LLM/RAG. Cette note retrace les expérimentations depuis la préparation des séries GT150 jusqu'à un CNN 1D multihorizon (V1), puis à une modélisation explicite du maintien de l'intérêt sur six mois (V2). L'étude repose sur 147 concepts et 59\,784 observations réelles, avec une partition disjointe par concept entre entraînement, validation et test réservé. Sur les 30 concepts de validation, le CNN V1 améliore les meilleures baselines simples aux horizons M+1, M+3 et M+6. La V2 compare trois configurations convolutionnelles, une régression logistique et une politique de consensus avec abstention. Enfin, l'intégration M1--M2--M3 est vérifiée sans modifier les modèles gelés. Les limites relatives à la normalisation rétrospective, au déséquilibre des classes, à la sélection des modèles sur validation et à l'absence de TEST indépendant motivent un plan de qualification explicite.
+\end{abstract}
+\noindent\textbf{Mots-clés :} prévision de séries temporelles ; CNN 1D ; intérêt relatif ; persistance ; abstention ; Google Trends ; RAG ; traçabilité.\par
+\vspace{5mm}
+\tableofcontents
+\clearpage
+
+\section{Contexte, question étudiée et périmètre}
+SILLAGE vise à détecter, qualifier et anticiper les dynamiques alimentaires pour documenter des décisions d'exploration produit. L'architecture fonctionnelle distingue quatre responsabilités : M1 détecte des signaux émergents ; M2 classifie les trajectoires globales en \emph{buzz} ou \emph{tendance} et produit des indicateurs de fiabilité ; M3 estime une évolution temporelle et la possibilité d'un maintien ; M5 restitue les éléments vérifiables par récupération documentaire (RAG) et génération contrôlée.
+
+La question traitée ici est délibérément plus restreinte qu'une promesse de durabilité commerciale : \emph{à une date de décision $t$, l'indice de recherche d'un concept, dans un marché donné, est-il susceptible de conserver un niveau significatif au cours des six prochains mois ?} Les sorties M3 doivent séparer trois éléments : (i) l'observation passée, (ii) la prévision de l'indice et (iii) la conclusion de persistance, éventuellement remplacée par une revue ou une abstention.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,box/.style={draw=black!60,rounded corners=1pt,align=center,minimum height=0.82cm,text width=3.0cm,inner sep=5pt,font=\footnotesize}]
+\node[box] (m1) at (0,0) {\textbf{M1}\ Détection et date};
+\node[box] (gt) at (0,-1.7) {\textbf{GT150}\ Historique par marché};
+\node[box] (m2) at (4.1,0) {\textbf{M2 V4.3}\ Classe et contrôle qualité};
+\node[box] (m3) at (4.1,-1.7) {\textbf{M3 V1/V2}\ Prévision et persistance};
+\node[box] (rag) at (8.2,-0.85) {\textbf{M5 -- Agent RAG}\ Explication et sources};
+\draw[->,semithick] (m1)--(m2);
+\draw[->,semithick] (m1.south east) to[out=-28,in=155] (m3.north west);
+\draw[->,semithick] (gt)--(m3);
+\draw[->,semithick] (m2)--(m3);
+\draw[->,semithick] (m3)--(rag);
+\draw[->,semithick] (m2.east) to[out=0,in=65] (rag.north);
+\end{tikzpicture}
+\caption{Architecture logique envisagée. Le raccordement M1/M2 intervient aujourd'hui comme sélection, contexte et politique d'affichage ; ces sorties ne constituent pas encore des variables numériques d'entraînement du CNN.}
+\end{figure}
+
+\section{Données, préparation et protocole expérimental}
+\subsection{Jeu GT150 et traçabilité}
+L'ensemble de référence contient \textbf{147 concepts}, \textbf{636 séries concept--pays} et \textbf{59\,784 observations mensuelles} comprises entre janvier 2019 et octobre 2026, sur cinq marchés (FR, US, JP, KR et AE). Chaque série est longue de 94 mois. Les indices Google Trends sont relatifs à leur fenêtre de normalisation et ne mesurent ni un nombre de recherches absolu, ni des ventes. Le statut de la collecte est \conf{TECHNICAL\_PASS\_NOT\_BUSINESS\_VALIDATED}.\source{1}
+
+\begin{table}[H]
+\centering\small
+\caption{Partitions et jeux préparés pour la prévision quantitative V1.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Partition} & \textbf{Concepts} & \textbf{Séries} & \textbf{Fenêtres} & \textbf{Destination}\\
+\midrule
+Entraînement & 94 & 405 & 53\,055 & Ajustement des poids\\
+Validation & 30 & 124 & 3\,224 & Sélection/diagnostic\\
+TEST réservé & 23 & 107 & non exportées & Évaluation finale\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les partitions sont disjointes au niveau du \texttt{topic\_id}. Les valeurs cibles du TRAIN s'arrêtent en octobre 2024. Les exemples de VALIDATION commencent à une date de décision de novembre 2024 et les cibles s'arrêtent en octobre 2025. Les 23 concepts TEST ne sont pas utilisés pour l'optimisation ni pour l'évaluation présentée dans cette note.\source{1}
+
+\subsection{Fenêtrage et définition du problème}
+Pour une série $z^{(c,p)}_t\in[0,100]$ relative au concept $c$ et au pays $p$, une entrée de taille $w=24$ est définie par
+\begin{equation}
+ \mathbf{x}^{(c,p)}_t=\frac{1}{100}\big(z_{t-23},\ldots,z_t\big),\qquad
+ y^{(c,p)}_{t,h}=\frac{z_{t+h}}{100},\quad h\in\{1,3,6\}.
+ \label{eq:window}
+\end{equation}
+La date $t$ représente la dernière observation accessible au moment de la prédiction ; la valeur $z_{t+h}$ est exclusivement une cible d'évaluation. Les 53\,055 fenêtres s'entrecroisent temporellement et ne sont donc pas assimilables à autant de sujets indépendants.
+
+Les contrôles de la phase 1 couvrent continuité mensuelle, absence de doublons, cohérence des horizons, conformité des valeurs et séparation des concepts. Au total, \textbf{104 séries sur 636} présentent au moins 90\,\% de zéros : la qualité des signaux doit être analysée séparément de la précision moyenne.
+
+\section{Progression du module M3}
+\begin{table}[H]
+\small
+\caption{Étapes réalisées et rôle de chaque version.}
+\begin{tabularx}{\textwidth}{@{}p{27mm}X p{31mm}@{}}
+\toprule
+\textbf{Étape} & \textbf{Résultat technique vérifié} & \textbf{Statut au 02/12}\\
+\midrule
+Préparation (P1) & Audit GT150 ; fenêtres 24 mois ; références naïves ; maintien du TEST fermé. & Terminée\\
+CNN V1 (P2) & Prévision par horizon M+1, M+3, M+6 ; comparaison avec baselines sur 30 concepts. & Candidat validé en développement\\
+Intégration & Raccordement d'un lot M1 réel à M2 gelé et au CNN ; sélection des résultats affichables. & Diagnostic technique effectué\\
+Persistance V2 & Six mois observés comme cibles ; trois CNN candidats ; régression logistique ; consensus et abstention. & Candidat expérimental\\
+Agent RAG & Contrat JSON, provenance et restrictions d'interprétation. & Contrat livré ; exécution finale à vérifier\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Un prototype historique M+1 est également archivé, mais les chiffres de performance de ce rapport se rapportent aux expériences P1, CNN V1 et persistance V2, et non à ce prototype.
+
+\section{CNN V1 : prévision quantitative multihorizon}
+\subsection{Architecture et optimisation réellement effectuée}
+Le réseau utilise deux convolutions temporelles (1 vers 16 filtres, noyau 5 ; puis 16 vers 32 filtres, noyau 3), un pooling adaptatif, et un perceptron multilayer. Le modèle reçoit également l'horizon demandé et des statistiques observables sur la fenêtre. Il apprend une \emph{correction résiduelle} $r_\theta$ d'une baseline $b_h$, et non une prévision convolutive pure :
+\begin{equation}
+ \widehat z_{t+h}=\operatorname{clip}_{[0,100]}\left[b_h(\mathbf{x}_t)+r_\theta(\mathbf{x}_t,h)\right],
+ \qquad |r_\theta|\leq 30\,\text{points}.
+\end{equation}
+Les baselines utilisées sont la dernière valeur observée (M+1), la moyenne des trois derniers mois (M+3) et la référence saisonnière à 12 mois (M+6). La sélection de cette combinaison provient de la validation de la phase 1, ce qui doit être pris en compte lors de l'interprétation des gains.
+
+L'optimisation \emph{des poids} est réalisée avec AdamW, une perte SmoothL1, un taux d'apprentissage initial de $10^{-3}$, une décroissance des poids de $10^{-4}$, des lots de 512, au plus 20 époques, patience 5 et graine 42. Sur l'exécution documentée par l'équipe, \textbf{l'époque 19} est retenue par la MAE de validation (20 époques exécutées). Cette phase n'est \emph{pas} une recherche exhaustive d'hyperparamètres.
+
+\subsection{Résultats V1 sur les 30 concepts de validation}
+\begin{table}[H]
+\centering\small
+\caption{Prévision V1, MAE en points d'indice (plus faible = mieux), selon les résultats de l'exécution archivée.\source{2}}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Horizon} & \textbf{$n$} & \textbf{Meilleure baseline} & \textbf{CNN V1} & \textbf{Gain relatif}\\
+\midrule
+M+1 & 1\,364 & 5,705 & \textbf{5,255} & 7,9\,\%\\
+M+3 & 1\,116 & 8,363 & \textbf{7,053} & 15,7\,\%\\
+M+6 & 744 & 8,563 & \textbf{7,483} & 12,6\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ ybar,bar width=12pt,width=.88\textwidth,height=6.0cm,
+ ylabel={MAE (points d'indice)},ymin=0,ymax=11,
+ symbolic x coords={M+1,M+3,M+6},xtick=data,
+ enlarge x limits=.26,
+ ymajorgrids=true,grid style={gray!20},
+ legend style={at={(.5,1.08)},anchor=south,draw=none,legend columns=-1,font=\footnotesize},
+ tick label style={font=\footnotesize},label style={font=\small},
+ nodes near coords, nodes near coords style={font=\scriptsize,anchor=south},point meta=explicit symbolic]
+\addplot+[fill=gray!45,draw=gray!60] coordinates {(M+1,5.705) [5,71] (M+3,8.363) [8,36] (M+6,8.563) [8,56]};
+\addplot+[fill=bleunuit!78,draw=bleunuit] coordinates {(M+1,5.255) [5,26] (M+3,7.053) [7,05] (M+6,7.483) [7,48]};
+\legend{Baseline simple,CNN 1D V1}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparaison descriptive des MAE par horizon, sur les mêmes fenêtres VALIDATION. La sélection des modèles a aussi utilisé cette validation.}
+\end{figure}
+La MAE globale de validation est \textbf{6,391} points. La performance est encourageante aux horizons M+3 et M+6 ; l'objectif interne d'un gain d'au moins 10\,\% n'est pas atteint à M+1. Une dégradation est constatée pour le marché KR à M+1 (MAE 5,984 contre 5,423 pour la baseline). Les intervalles bootstrap par concept sont descriptifs et ne remplacent pas un test indépendant.\source{2}
+
+\section{Validation du raccordement M1--M2--M3}
+Les modèles M2 V4.3 et CNN V1 sont utilisés \textbf{sans nouvel entraînement}. Sur le lot historique M1 de quatre concepts, l'inférence opérationnelle datée d'\textbf{octobre 2026} génère 54 prévisions concept--pays--horizon. Après application des règles M2, \textbf{42 prévisions} sont affichables sous réserve métier et \textbf{12} sont soumises à revue. Trois concepts ont un statut affichable et un requiert une revue d'ambiguïté.\source{3}
+
+\begin{table}[H]
+\centering\small
+\caption{Diagnostic d'intégration à la date d'observation du 31 octobre 2026.}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Concepts issus de M1 & 4\\
+Concepts traités par M2 et le CNN & 4\\
+Prévisions numériques du CNN & 54\\
+Prévisions affichables sous réserve & 42 (77,8\,\%)\\
+Prévisions soumises à revue & 12 (22,2\,\%)\\
+Recalibrage / réentraînement de M2 & Aucun\\
+Modification des prévisions numériques par M1/M2 & Aucune\\
+\bottomrule
+\end{tabular}
+\end{table}
+Ce diagnostic constitue une \emph{validation d'intégration}, non une preuve de gain prédictif attribuable aux sorties M1/M2. Les données M1 servent à sélectionner les concepts ; M2 apporte une classification globale et un filtre qualité. Les prévisions numériques demeurent celles du CNN V1. Les dates M1 historiques ne doivent pas être confondues avec de nouvelles détections d'octobre 2026.
+
+\section{M3 V2 : formalisation d'une décision de persistance}
+\subsection{Définition mesurable de la cible}
+L'objectif V2 consiste à déterminer, pour un concept et un marché, si l'indice relatif devrait se maintenir sur les \textbf{six prochains mois}. Pour un historique arrêté en $t$, on pose le seuil
+\begin{equation}
+ s_t=\max\!\left(5,\;0{,}8\,\operatorname{med}\{z_{t-2},z_{t-1},z_t\}\right).
+ \label{eq:threshold}
+\end{equation}
+On définit le label \emph{maintien observé sur six mois} par
+\begin{equation}
+ Y_t=\mathbf{1}\!\left[\sum_{j=1}^{6}\mathbf{1}(z_{t+j}\geq s_t)\geq4\right]
+ \cdot\mathbf{1}\!\left[\max\{z_{t+5},z_{t+6}\}\geq s_t\right].
+ \label{eq:target}
+\end{equation}
+Les six valeurs $z_{t+1},\ldots,z_{t+6}$ sont \textbf{des observations GT150 réelles}, jamais des valeurs synthétiques ; elles servent à construire la cible et ne sont pas accessibles au modèle lors de sa prévision.
+
+La qualité minimale requiert une médiane des six derniers mois \(\geq5\) et au moins quatre indices \(\geq3\) parmi les douze derniers mois. En dessous de ce niveau, le système \emph{s'abstient}, plutôt que de transformer un signal trop faible en prédiction catégorique.
+
+\noindent\textbf{Portée de l'étiquette :} $Y_t$ est un \emph{proxy quantitatif} construit par une règle expérimentale explicite. Ce n'est pas un label métier indépendant établissant la durabilité commerciale du concept.
+
+\subsection{Échantillonnage et déséquilibre}
+Pour chaque fenêtre de 24 mois, la V2 nécessite les six valeurs futures effectivement observées : \textbf{16\,605 fenêtres TRAIN} et \textbf{744 fenêtres VALIDATION}. Parmi ces 744 dernières, \textbf{484} sont éligibles après contrôle qualité et \textbf{260} font l'objet d'une abstention. Les fenêtres éligibles comprennent \textbf{393 maintiens} et \textbf{91 essoufflements}, soit 81,2\,\% de maintiens. Un modèle prédisant systématiquement la classe majoritaire atteint ainsi 81,2\,\% d'accuracy mais seulement 50\,\% de \emph{balanced accuracy}.\source{4}
+
+\subsection{Entraînement et comparaison des candidats}
+Un CNN compact à deux convolutions possède une tête de régression qui restitue une trajectoire mensuelle sur six mois et une tête binaire qui produit un score de maintien. Trois configurations ont été entraînées uniquement sur le TRAIN réel ; une régression logistique à neuf variables issues de l'historique constitue un comparateur indépendant de l'architecture convolutive.
+
+\begin{table}[H]
+\centering\small
+\caption{Recherche limitée des hyperparamètres CNN V2 (sélection sur VALIDATION).}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Candidat} & \textbf{Filtres successifs} & \textbf{Dropout} & \textbf{Learning rate}\\
+\midrule
+1 & 12 / 24 & 0,10 & $10^{-3}$\\
+2 & 16 / 32 & 0,20 & $10^{-3}$\\
+\textbf{3 (retenu)} & \textbf{16 / 32} & \textbf{0,20} & $3\times10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Le candidat 3 est retenu à l'époque 19. Il s'agit d'une \emph{optimisation de développement limitée}, pas d'une recherche exhaustive sur fenêtres, architectures, graines et méthodes de calibration. Le score produit par la tête binaire, comme celui de la régression logistique, n'est \textbf{pas une probabilité calibrée} de persistance réelle.
+
+\subsection{Résultats de classification sur VALIDATION}
+\begin{table}[H]
+\centering\small
+\caption{Mesures sur les 484 fenêtres de VALIDATION éligibles ; les scores incluent l'étape de sélection sur ce jeu.\source{4}}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Méthode} & \textbf{Accuracy} & \textbf{Balanced acc.} & \textbf{AUC ROC} & \textbf{F1 maintien}\\
+\midrule
+Classe majoritaire (maintien) & 0,812 & 0,500 & 0,500 & 0,896\\
+CNN V2 & 0,802 & 0,739 & 0,786 & 0,873\\
+Régression logistique & 0,758 & \textbf{0,762} & 0,806 & 0,835\\
+Score moyen CNN + logistique & 0,787 & 0,751 & \textbf{0,820} & 0,861\\
+\bottomrule
+\end{tabular}
+\end{table}
+La régression logistique obtient la meilleure \emph{balanced accuracy} des candidats, tandis que le score moyen présente la plus grande AUC ROC. Ce résultat montre que la combinaison ne gagne pas sur toutes les métriques et ne justifie pas, à elle seule, une conclusion catégorique. Sur la régression de la trajectoire à six mois, la MAE du CNN V2 est de \textbf{7,258} points contre \textbf{8,064} pour la référence moyenne mobile à trois mois, soit environ 10,0\,\% de gain. Ces chiffres sont calculés sur la validation de développement et ne préjugent pas de leur stabilité future.\source{4}
+
+\subsection{Consensus, contrôle qualité et abstention}
+La politique de décision automatique exige simultanément un signal exploitable et l'accord des deux modèles : chacun doit produire un score \(\geq0{,}65\) pour un \emph{maintien probable}, ou \(\leq0{,}35\) pour un \emph{essoufflement probable}. Si l'un de ces critères manque, la sortie est une \emph{revue d'incertitude}. M2 peut, de plus, imposer une revue du diagnostic métier.
+
+\begin{table}[H]
+\centering\small
+\caption{Répartition des décisions V2 sur les 744 fenêtres de VALIDATION.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Décision} & \textbf{Effectif} & \textbf{Part de la validation}\\
+\midrule
+Maintien probable & 187 & 25,1\,\%\\
+Essoufflement probable & 52 & 7,0\,\%\\
+Revue d'incertitude & 245 & 32,9\,\%\\
+Abstention qualité & 260 & 34,9\,\%\\
+\midrule
+\textbf{Total} & \textbf{744} & \textbf{100,0\,\%}\\
+\bottomrule
+\end{tabular}
+\end{table}
+Les \textbf{239 décisions acceptées} correspondent à une couverture de \textbf{49,4\,\%} parmi les 484 fenêtres éligibles. Leur accuracy observée vaut \textbf{88,7\,\%} et leur balanced accuracy \textbf{84,9\,\%}. Le bootstrap descriptif groupé par concept situe l'accuracy acceptée entre environ 80,5\,\% et 94,9\,\%. Cependant, l'architecture, l'époque et la politique de décision ont été examinées sur cette même validation ; ces valeurs ne sont donc \textbf{pas des estimations indépendantes de performance commerciale}.\source{4}
+
+\subsection{Pourquoi aucune « durée exacte » n'est revendiquée}
+Une variable exploratoire \inlinepath{predicted_duration_months_censored_at_6}\, peut être dérivée de la trajectoire de six mois, mais le plafonnement à six mois est une \emph{censure à droite} : une valeur de 6 ne démontre pas une durée réelle exactement égale à six mois. L'erreur de cette estimation se situe encore près d'une baseline naïve, d'après le rapport V2 ; nous ne retenons donc pas la durée exacte comme propriété validée. La revendication autorisée reste : \textbf{maintien probable ou essoufflement probable de l'intérêt relatif sur l'horizon de six mois}, sous conditions de qualité et avec possibilité d'abstention.
+
+\section{Interface de preuve vers l'agent LLM/RAG}
+La couche d'inférence M3 a vocation à produire un objet structuré \emph{concept $\times$ marché $\times$ date de décision}. L'agent ne reçoit pas uniquement une classe ; il reçoit les preuves observées, les projections distinctement nommées, les statuts M2 et les limites nécessaires pour justifier une réponse.
+
+\begin{table}[H]
+\small
+\caption{Éléments du contrat JSON M3 V2 vers l'agent RAG.\source{5}}
+\begin{tabularx}{\textwidth}{@{}p{47mm}X@{}}
+\toprule
+\textbf{Champ fonctionnel} & \textbf{Signification et garde-fou}\\
+\midrule
+\texttt{topic\_id}, \texttt{country\_iso2}, \texttt{as\_of\_month} & Identifiant, marché et dernière observation effectivement disponible.\\
+\texttt{forecasts\_main\_v1} & Projections numériques CNN V1 à M+1, M+3, M+6 ; données prédites, jamais observations.\\
+\texttt{trajectory\_exploratory\_v2} & Trajectoire mensuelle auxiliaire à six mois ; usage exploratoire.\\
+\texttt{decision\_6\_months} & Maintien probable, essoufflement probable, revue d'incertitude, abstention qualité ou revue M2.\\
+\texttt{evidence} & Dernières observations, URL source, date et périmètre de normalisation ; base factuelle de la réponse.\\
+\texttt{m1\_context}, \texttt{m2\_context} & Détection initiale, classe M2, seuils et statuts de fiabilité ; ne modifient pas les poids CNN.\\
+\texttt{restrictions} & Interdictions explicites : ventes, certitude temporelle, probabilité calibrée et sources inventées.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Le futur agent doit séparer (a) les observations citées ; (b) les inférences statistiques, exprimées au conditionnel ; et (c) les idées produit, présentées explicitement comme hypothèses créatives. Aucun contenu RAG ne peut requalifier une prédiction d'indice en preuve de part de marché, de ventes ou de causalité. Le contrat logiciel existe ; la validation d'une exécution complète de l'agent avec son corpus documentaire et ses garde-fous est \textbf{encore à réaliser}.
+
+\section{Limites méthodologiques et décision de développement}
+\begin{enumerate}
+\item \textbf{Normalisation rétrospective.} Les séries Google Trends sont normalisées sur une plage qui peut inclure des maxima futurs ; tronquer les fenêtres à $t$ n'efface pas cette dépendance. Une validation prospective requiert des exports reconstitués ou collectés à date.
+\item \textbf{Sélection sur la validation.} L'architecture, les époques, les baselines V1 et la politique V2 ont été discutées en utilisant les 30 concepts de VALIDATION. L'absence de TEST indépendant empêche toute certification de précision.
+\item \textbf{Taille effective et déséquilibre.} Les fenêtres se chevauchent ; certaines séries sont très faibles et 81,2\,\% des cibles V2 éligibles appartiennent à la classe maintien.
+\item \textbf{Validité métier.} L'étiquette V2 est une convention calculable sur indices réels et non un label de durabilité validé avec Givaudan. Une tendance de consommation peut diverger des recherches en ligne.
+\item \textbf{Risque de fuite M2.} Le modèle M2 V4.3 a été ajusté sur des trajectoires jusqu'en octobre 2026 ; ses sorties rétrospectives ne doivent pas être injectées comme features dans les fenêtres historiques M3 de 2024--2025. Aujourd'hui, M2 est un filtre de décision, non une variable de régression.
+\item \textbf{Calibrage et durée.} Les scores V2 ne sont pas calibrés et aucune estimation fiable d'une durée au-delà des six mois modélisés n'est établie.
+\item \textbf{Portée temporelle.} Les dernières données observées sont celles d'octobre 2026 ; un traitement daté de décembre 2026 nécessite une nouvelle collecte pour prétendre refléter l'actualité.
+\end{enumerate}
+
+\noindent\textbf{Décision au 2 décembre 2026.} \emph{GO} pour une démonstration expérimentale M1--M2--M3--M5, avec traçabilité, revue et abstention. \emph{NO-GO} pour présenter les taux de validation comme performance commerciale certifiée, annoncer des ventes futures, des probabilités réelles calibrées ou une durée de vie exacte des tendances.
+
+\section{Travaux suivants : protocole de qualification}
+\begin{table}[H]
+\small
+\caption{Feuille de route ordonnée, sans réentraînement de M2 V4.3.}
+\begin{tabularx}{\textwidth}{@{}p{9mm}p{39mm}X@{}}
+\toprule
+\textbf{Ordre} & \textbf{Action} & \textbf{Critère de clôture / livrable}\\
+\midrule
+1 & Vérifier l'inférence V2 sur données courantes & Produire \inlinepath{agent_summary.csv}, \inlinepath{agent_payloads.json} et \inlinepath{run_manifest.json} pour le lot M1 réel ; vérifier provenance et décisions M2.\\
+2 & Geler le candidat M3 & Conserver les poids, SHA-256, règles de qualité, définition de persistance et seuils ; aucune sélection ultérieure sur TEST.\\
+3 & Évaluation indépendante sur 23 concepts TEST & Ouvrir une seule fois après gel ; reporter MAE par horizon, balanced accuracy, AUC, couverture et erreurs par pays, y compris les abstentions.\\
+4 & Validation métier et prospective & Définir avec l'équipe une notion de persistance pertinente pour l'innovation alimentaire ; constituer des observations et exports réellement datés, puis des références indépendantes.\\
+5 & Qualification du RAG & Vérifier chaque affirmation, les références, les abstentions, les cas adverses et la distinction entre faits, prévisions et recommandations.\\
+6 & Industrialisation & Intégration FastAPI, versionnage, droits de redistribution, tests de régression, suivi de dérive et journalisation.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Une optimisation supplémentaire du CNN (autres fenêtres, graines aléatoires, paramètres et calibration) n'est justifiable \emph{avant l'ouverture TEST} que si un protocole de développement supplémentaire est fixé à l'avance, sans réutiliser indéfiniment la même validation pour choisir le gagnant. Toute modification postérieure au TEST doit conduire à un nouveau test indépendant, et non à une réévaluation répétée du même lot.
+
+\section{Conclusion}
+M3 a évolué d'une prévision quantitative limitée à trois horizons vers un dispositif explicite de \emph{prévision et décision conditionnelle}. Le CNN V1 apporte des améliorations mesurées de MAE sur des concepts de validation distincts ; la V2 fournit une définition reproductible de la persistance sur six mois, évalue des comparateurs et introduit une politique d'abstention. L'intégration M1--M2--M3 a montré la compatibilité opérationnelle des modules gelés sans prétendre que M1/M2 amélioraient la précision numérique du CNN. La valeur de cette progression pour le premier agent LLM/RAG réside d'abord dans la séparation stricte entre observation, projection et interprétation, ainsi que dans la possibilité de \emph{ne pas conclure} lorsque les preuves sont insuffisantes.
+
+Le prochain jalon déterminant n'est pas une nouvelle métrique de développement, mais un \textbf{gel complet suivi d'une évaluation indépendante}, puis d'une validation prospective et métier des décisions émises.
+
+\appendix
+\section{Traçabilité des résultats et artefacts internes}
+\begin{longtable}{@{}p{8mm}p{35mm}p{103mm}@{}}
+\toprule
+\textbf{Réf.} & \textbf{Document} & \textbf{Chemin dans le dépôt ou l'archive de développement}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Document} & \textbf{Chemin dans le dépôt ou l'archive de développement}\\
+\midrule
+\endhead
+{[1]} & Phase 1 / GT150 & \inlinepath{M3/runs/phase1_gt150_w24_001/manifest_phase1.json} ; \inlinepath{M2/data/collecte_gt150/GT150_TECH_20261201T115640Z/csv/02_M3_M4_SERIES_94MOIS_TECH_PASS.csv}\\
+{[2]} & CNN V1, exécution locale & \inlinepath{M3/runs/cnn_w24_v1/manifest_phase2_cnn.json} ; \inlinepath{M3/runs/cnn_w24_v1/metriques_validation.csv} ; \inlinepath{M3/runs/cnn_w24_v1/metriques_par_pays_validation.csv}\\
+{[3]} & Intégration opérationnelle & \inlinepath{M3/integration_m1_m2_eval/runs/integration_courante_001/rapport_comparaison.json}\\
+{[4]} & V2 / persistance & \inlinepath{M3/persistance_v2/pretrained/rapport_validation_real.json} ; \inlinepath{M3/persistance_v2/pretrained/validation_predictions_real.csv} ; \inlinepath{M3/persistance_v2/pretrained/bootstrap_real_validation_30_topics.json}\\
+{[5]} & Contrat agent & \inlinepath{M3/persistance_v2/docs/CONTRAT_AGENT_RAG_V2.json} ; \inlinepath{M3/persistance_v2/src/predict_agent.py}\\
+\bottomrule
+\end{longtable}
+\noindent\textbf{Empreintes de référence.} GT150 :\par
+\noindent\texttt{c52ad6010a4854543a217005af00c1e66829b7e5e776245da76e1fa97d751c13}\par
+\noindent CNN V1 :\par
+\noindent\texttt{bd9a366d7c7d7019b5d0ee25ba5e7071c0cddb649badc20684b9efd03e4bcf62}\par
+\noindent CNN de persistance V2 :\par
+\noindent\texttt{d4e635542997ed62359f230e7777f55ff4f5510a374b91bd42f99e93f5d2d721}\par
+\noindent M2 V4.3 :\par
+\noindent\texttt{5332338396a67789fabc31125d547060b19f403976eb40aae96f277f85653f04}\par
+\vspace{3mm}
+\noindent\footnotesize\textit{Documentation arrêtée aux résultats accessibles le 2 décembre 2026. Les fichiers de modèles sont des artefacts de développement de confiance et doivent être chargés uniquement depuis des sources authentifiées.}\par
+\end{document}

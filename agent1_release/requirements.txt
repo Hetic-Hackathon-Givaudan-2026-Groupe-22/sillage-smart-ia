@@ -1,0 +1,11 @@
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+pydantic>=2,<3
+numpy>=1.26,<3
+pandas>=2.1,<3
+scikit-learn>=1.8,<1.9
+joblib>=1.3,<2
+torch>=2.3,<3
+httpx>=0.27,<1
+pytest>=8,<10
+# install openai separately only when explicitly enabling the optional RAG LLM

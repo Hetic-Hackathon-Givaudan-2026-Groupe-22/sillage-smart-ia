@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\geometry{top=25mm,bottom=25mm,left=25mm,right=25mm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,pdftitle={SILLAGE - Agent 1 - Rapport de livraison},pdfauthor={Equipe SILLAGE G22}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SILLAGE --- Agent 1}
+\fancyhead[R]{\small Dossier de livraison}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=*,itemsep=1pt,topsep=2pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\source}[1]{\textsc{#1}}
+\begin{document}
+\begin{titlepage}
+\vspace*{28mm}
+{\Large\scshape SILLAGE --- Groupe 22\par}
+\vspace{8mm}
+\rule{\textwidth}{1.2pt}
+\vspace{7mm}
+{\Huge\bfseries Agent 1\par}
+\vspace{4mm}
+{\Large\bfseries Chaîne M1 $\rightarrow$ M2 $\rightarrow$ M3\par}
+\vspace{6mm}
+{\large Livraison technique, validation indépendante et contrat d'intégration\par}
+\vspace{8mm}
+\rule{\textwidth}{0.5pt}
+\vspace{17mm}
+{\large Version candidate 1.0 --- 2 décembre 2026\par}
+\vspace{3mm}
+\textbf{Nature du livrable :} composant d'aide à la décision humaine pour une FastAPI commune.\par
+\vfill
+{\small\itshape Ce document distingue les résultats mesurés, les contrôles exécutés et les étapes de recette qui doivent encore être réalisées sur le poste de l'équipe. Aucun résultat commercial n'est déduit des seuls indices de recherche.}
+\end{titlepage}
+\tableofcontents
+\newpage
+\section{Périmètre et responsabilité}
+
+L'Agent 1 est l'un des trois agents du système SILLAGE. Il rassemble trois modules successifs : M1, détecteur de signaux d'émergence ; M2 V4.3, caractérisation globale de la tendance ou du buzz ; et M3, prévision de l'évolution de l'intérêt relatif par pays. L'assemblage est exposé sous la forme d'un \emph{routeur} réutilisable dans l'unique application FastAPI de l'équipe technique.
+
+La classification ne constitue pas un jugement commercial ; les prévisions décrivent des indices de recherche Google Trends, non un chiffre d'affaires. Les décisions métier relèvent de l'expert utilisateur.
+
+\begin{center}
+\fbox{\parbox{0.87\textwidth}{\centering
+\textbf{Détecteur M1} (événements réels)\\[4pt]
+$\downarrow$\\[4pt]
+\textbf{M2 V4.3 gelé} (buzz / tendance / revue)\\[4pt]
+$\downarrow$\\[4pt]
+\textbf{M3 V1/V2/V3} (M+1, M+3, M+6, persistance, incertitude)\\[4pt]
+$\downarrow$\\[4pt]
+\textbf{Contrat V3.1} (preuve, statut, contradictions, revue humaine)\\[4pt]
+$\downarrow$\\[4pt]
+\textbf{Routeur Agent 1} $\subset$ \textbf{FastAPI unique}\\[4pt]
+$\downarrow$\\[4pt]
+\textbf{Analyste humain / autres agents}\par}}
+\end{center}
+
+\section{Données, modèles et archivage}
+
+La base GT150 comprend 59\,784 observations mensuelles réelles, sur 147 concepts alimentaires et cinq pays (FR, US, JP, KR, AE), de janvier 2019 à octobre 2026. La séparation M3 a conservé 94 concepts à l'entraînement, 30 à la validation de développement et 23 pour le TEST indépendant. Aucune donnée synthétique n'a servi à entraîner M3. Les artefacts ont été figés avec des empreintes SHA-256.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\toprule
+\textbf{Composant} & \textbf{Fonction et artefacts} & \textbf{Statut}\tabularnewline
+\midrule
+\endhead
+M1 & Événements détectés, provenance, contrôles de réalité et date de détection. & Source externe au routeur ; contrat validé\\
+M2 V4.3 & Classifieur gelé, détecteur d'ambiguïté, code d'inférence, empreinte du modèle. & Entraînement antérieur conservé\\
+CNN V1 & Régression M+1, M+3, M+6, poids gelés. & TEST23 réalisé\\
+M3 V2 & CNN six mois et baseline logistique portable, consensus et contrôle qualité. & Artefacts conservés\\
+M3 V3/V3.1 & Gradient boosting, règles d'abstention et consolidation de la décision. & Gel du candidat confirmé\\
+Routeur Agent 1 & Endpoints de démonstration et d'inférence à partir de M1. & Tests logiciels passés\\
+\bottomrule
+\end{longtable}
+
+\section{Résultats du TEST23 indépendant}
+
+Le TEST23 a été exécuté une fois sur les 23 concepts réservés. Au total, 2\,782 prédictions numériques ont été scellées avant révélation des observations futures. Les poids sont restés inchangés.
+
+\begin{table}[htbp]
+\centering
+\caption{MAE sur le TEST23, en points d'indice Google Trends ; valeur faible préférable.}
+\begin{tabular}{lrrr}
+\toprule
+Horizon & CNN V1 & Baseline préspécifiée & Gain relatif\\
+\midrule
+M+1 & 6,310 & 6,368 & 0,9\,\%\\
+M+3 & 8,486 & 9,948 & 14,7\,\%\\
+M+6 & 7,506 & 8,263 & 9,2\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Classification de persistance sur les fenêtres de qualité éligible.}
+\begin{tabular}{lrr}
+\toprule
+Critère & V2 & V3\\
+\midrule
+Couverture sur 436 fenêtres éligibles & 50,0\,\% & 54,1\,\%\\
+Exactitude sur décisions acceptées & 80,7\,\% & 83,5\,\%\\
+Balanced accuracy acceptée & 83,48\,\% & 83,52\,\%\\
+Précision des maintiens annoncés & 97,8\,\% & 93,6\,\%\\
+Précision des essoufflements annoncés & 68,3\,\% & 63,8\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Quatre critères préspécifiés sur cinq sont atteints.} La précision des alertes d'essoufflement (63,75\,\%) n'atteint pas le seuil fixé de 80\,\%. Ces alertes ne doivent donc jamais déclencher une décision automatique d'abandon d'un concept.
+
+\section{Architecture du service et contrat HTTP}
+
+Le code livré fournit un \code{APIRouter} sous \code{/v1/agent1}. L'équipe conserve une seule instance \code{app = FastAPI()} :
+
+\begin{quote}\ttfamily\small
+from agent1\_release.router import router as agent1\_router\\
+app.include\_router(agent1\_router)
+\end{quote}
+
+Les routes principales sont : \code{GET /v1/agent1/health}, \code{POST /v1/agent1/demo/analyze} et \code{POST /v1/agent1/run}. La route \code{demo} présente 18 cas historiquement calculés et ne réalise pas une nouvelle inférence. La route \code{run} enchaîne réellement les événements M1 reçus, la prédiction du modèle M2 et les modèles M3 gelés à date \code{2026-10}. Elle renvoie les conclusions par pays, les exclusions, les empreintes des modèles, l'indication de non-réentraînement et les restrictions métier.
+
+Le moteur ne fabrique pas les détections M1 ; il ingère les sorties authentiques de la chaîne M1 existante, via fichier ou liste d'événements. Un concept inconnu ou un artefact non conforme produit une erreur explicite plutôt qu'une prédiction artificielle.
+
+\section{Procédure de recette et déploiement}
+
+\begin{enumerate}[leftmargin=*]
+\item Installer les dépendances Python et exécuter les tests du routeur.
+\item Lancer le \code{preflight.py --strict}. Le fichier GT150 complet, le modèle gelé M2 V4.3, les poids M3 et les manifestes doivent exister et correspondre à leurs signatures.
+\item Exécuter \code{POST /v1/agent1/run} avec le lot P0 de véritables événements M1. Conserver la réponse JSON et le statut des quatre concepts de référence.
+\item Monter le routeur Agent 1 dans l'application FastAPI commune, puis installer les routeurs des agents 2 et 3 développés par leurs responsables.
+\item En cas de publication réseau, activer clé API serveur, TLS, restrictions d'accès et journalisation sans secrets. Les données privées restent montées en lecture seule.
+\end{enumerate}
+
+Les tests logiciels de construction sont verts ; toutefois, l'exécution dynamique complète doit encore être confirmée sur le poste possédant le \emph{véritable modèle gelé M2} et la base GT150 complète. Ces deux éléments n'étaient pas tous disponibles dans l'environnement de fabrication du présent paquet. Cette réserve est une condition de recette, non une proposition de nouveau développement.
+
+\section{Limites scientifiques et d'exploitation}
+
+\begin{itemize}
+\item Google Trends repose sur une normalisation rétrospective, qui ne constitue pas un instantané disponible à chaque date passée.
+\item Les cibles de persistance sont des proxys d'intérêt de recherche ; elles ne sont pas des labels de durabilité économique vérifiés.
+\item Les scores M2 et M3 ne sont pas des probabilités calibrées. La précision des essoufflements reste insuffisante pour décider à la place de l'utilisateur.
+\item Le TEST23 est consommé ; aucun nouveau réglage d'hyperparamètre ou de seuil ne doit être évalué sur ces mêmes concepts comme s'il s'agissait encore d'un test inédit.
+\item La démonstration opérationnelle porte sur 18 séries appartenant à quatre concepts M1. Elle ne vaut pas preuve de robustesse pour tout nouveau concept ou tout nouveau marché.
+\item La récupération documentaire OFF/CAA, si disponible dans l'architecture de l'équipe, doit citer les documents réels et leur date. En son absence, l'Agent 1 fournit une analyse déterministe.
+\end{itemize}
+
+\section{Décision de livraison}
+
+Le module d'Agent 1 peut être remis sous forme de \textbf{candidat d'intégration déployable}, avec code source, poids gelés déjà archivés dans le dépôt, tests, contrat HTTP et documentation. Son statut de \textbf{service complet vérifié de bout en bout} est conditionné à la réussite du préflight strict et à une exécution réelle sur la machine technique. La sortie reste un outil d'aide à la décision : l'expert métier conserve la responsabilité des conclusions commerciales.
+
+\end{document}

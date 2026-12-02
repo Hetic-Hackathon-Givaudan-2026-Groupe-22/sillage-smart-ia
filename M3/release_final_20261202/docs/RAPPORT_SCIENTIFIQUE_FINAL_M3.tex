@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,longtable,tabularx,array}
+\usepackage{geometry,graphicx,caption,hyperref,xcolor}
+\usepackage{fancyhdr,enumitem}
+\geometry{top=25mm,bottom=26mm,left=27mm,right=27mm}
+\hypersetup{colorlinks=true,urlcolor=black,linkcolor=black,pdftitle={SILLAGE M3 - Rapport scientifique final},pdfauthor={Equipe SILLAGE G22}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\headheight}{13.5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\footnotesize SILLAGE G22 -- Module M3}\fancyhead[R]{\footnotesize Note scientifique interne}\fancyfoot[C]{\thepage}
+\setlist[itemize]{leftmargin=15pt,itemsep=2pt,topsep=2pt}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{29mm}
+{\Large\scshape SILLAGE -- Hackathon G22\par}
+\vspace{13mm}
+{\Huge\bfseries Module M3\\[3mm] Prévision temporelle et persistance\par}
+\vspace{7mm}
+{\Large\bfseries Rapport scientifique de clôture de la phase de modélisation\par}
+\vspace{22mm}
+\rule{\textwidth}{.6pt}
+\vspace{7mm}
+{\large CNN multihorizon, estimateurs de persistance V2/V3,\\ contrôle de décision V3.1 et validation finale indépendante TEST23\par}
+\vspace{7mm}\rule{\textwidth}{.6pt}
+\vfill
+{\large Version figée : 2 décembre 2026\par}
+{\normalsize Équipe SILLAGE G22 -- rapport technique pour la revue collective\par}
+\vspace{7mm}
+{\footnotesize Données de recherche Google Trends ; \textbf{aucune validation de ventes ou de longévité commerciale} n'est revendiquée.\par}
+\end{titlepage}
+\tableofcontents
+\newpage
+\section{Résumé et conclusion principale}
+Ce rapport documente la version finale évaluée du module M3 de SILLAGE, depuis la constitution des fenêtres temporelles jusqu'au test indépendant de 23 concepts. M3 constitue un \emph{instrument d'aide à la décision} : il anticipe l'évolution d'un indicateur de recherche et estime, sous une règle statistique explicite, si cet intérêt relatif pourrait se maintenir durant les six prochains mois. La décision d'innovation revient à l'analyste, à l'issue de la mise en contexte documentaire par RAG.
+
+La séparation de 147 concepts exploitables a été effectuée \emph{par concept} : 94 pour le TRAIN, 30 pour la validation de développement et 23 pour le TEST réservé. Aucune donnée synthétique n'a servi à entraîner M3. Le TEST indépendant a été exécuté \textbf{une seule fois}, à partir de prédictions scellées et d'un protocole approuvé sous l'identifiant ROUA27.
+
+\begin{table}[h]\centering\small
+\caption{Synthèse du TEST23 indépendant.}
+\begin{tabular}{@{}p{.57\linewidth}r@{}}\toprule
+Grandeur & Résultat\\\midrule
+Concepts TEST / séries pays & 23 / 107\\
+Prévisions numériques / fenêtres de persistance & 2\,782 / 642\\
+MAE du CNN V1 à M+1, M+3, M+6 & 6,31 ; 8,49 ; 7,51\\
+Précision des maintiens annoncés (V3) & 93,6\,\%\\
+Précision des essoufflements annoncés (V3) & 63,8\,\%\\
+Couverture parmi les fenêtres éligibles (V3) & 54,1\,\%\\
+Critères exploratoires préenregistrés & \textbf{4/5 satisfaits}\\\bottomrule
+\end{tabular}
+\end{table}
+Le seuil fixé pour la précision des essoufflements (80\,\%) n'a \textbf{pas} été atteint ; ce signal doit rester une \emph{alerte à investiguer}, et ne peut déclencher automatiquement l'abandon d'un concept. La valeur de ce résultat réside précisément dans la mesure et la documentation de cette limitation.
+
+\section{Périmètre du module et rôle dans l'architecture}
+M1 détecte les concepts ; M2 V4.3 qualifie leurs signaux globaux (buzz/tendance, revue ou abstention). M3 fournit des prévisions \textbf{par marché} : France, États-Unis, Japon, Corée du Sud et Émirats arabes unis. Le contrat V3.1 consolide les diagnostics et précise les avertissements. Le futur agent documentaire recherche des documents datés et en présente les preuves, sans transformer une hypothèse statistique en observation économique.
+
+\begin{center}\small
+\fbox{M1 : détection}\quad$\longrightarrow$\quad\fbox{M2 : caractérisation}\quad$\longrightarrow$\quad\fbox{M3 : prévision}\\[3mm]
+$\downarrow$\\[2mm]
+\fbox{RAG : documents et citations}\quad$\longrightarrow$\quad\fbox{Analyste : décision humaine}
+\end{center}
+
+\section{Constitution des jeux et protection temporelle}
+La base GT150 comprend 59\,784 observations mensuelles sur 147 concepts techniquement exploitables, avec des historiques de janvier 2019 à octobre 2026. La séparation en ensembles disjoints de concepts empêche qu'une même tendance apparaisse à la fois dans les données d'entraînement et dans le TEST ; elle ne supprime pas, à elle seule, toutes les dépendances temporelles et géographiques.
+
+Le prétraitement V1 génère des fenêtres de 24 mois. Les ensembles de développement comptaient 53\,055 fenêtres TRAIN et 3\,224 fenêtres VALIDATION. La préparation de la classification V2/V3 est limitée aux fenêtres qui disposent de six observations futures vérifiables et satisfont le contrôle de qualité. Les 23 concepts TEST ont été exclus de l'ajustement des modèles et de la sélection des seuils.
+
+\paragraph{Restriction méthodologique.} Les séries Google Trends sont \emph{normalisées rétrospectivement}. Une valeur de 2024 téléchargée en 2026 n'est pas nécessairement identique à la valeur que l'on aurait obtenue avec un export effectué en 2024. Le protocole respecte l'ordre des dates des fenêtres, mais il ne constitue donc pas une véritable simulation prospective fondée sur des instantanés historiques.
+
+\section{Modèles successifs et cible de persistance}
+\subsection{CNN V1 : prévisions numériques}
+Pour une fenêtre de recherche $x_{t-23:t}$, le CNN unidimensionnel estime l'indice à trois horizons :
+\begin{equation}
+\widehat{y}_{t+h}=f_{\theta}(x_{t-23:t},h),\qquad h\in\{1,3,6\}.
+\end{equation}
+Les références définies avant le TEST sont : dernière observation pour M+1, moyenne des trois dernières pour M+3 et observation saisonnière à 12 mois pour M+6. La fonction de perte et l'optimisation sont documentées dans les scripts gelés, archivés avec leurs empreintes.
+
+\subsection{V2 et V3 : maintien relatif à six mois}
+La cible n'est pas la durée réelle d'une mode. Elle est définie par une règle de maintien de \emph{l'intérêt relatif de recherche}. Soit
+\begin{equation}
+T_t=\max\left(5,\ 0{,}8\operatorname{median}(y_{t-2},y_{t-1},y_t)\right).
+\end{equation}
+La classe maintien vaut $1$ si, parmi les six mois futurs observés, au moins quatre ont un indice supérieur ou égal à $T_t$ et si au moins un des deux derniers mois satisfait aussi ce seuil. La qualité minimale impose une médiane des six derniers mois d'au moins 5 et au moins quatre mois d'indice supérieur ou égal à 3 parmi les douze précédents. Ces seuils sont des \emph{conventions expérimentales}, pas des labels de marché attribués par des experts.
+
+V2 associe un CNN six horizons et une régression logistique ; V3 explore un gradient boosting sur les données TRAIN réelles avec validation croisée groupée par concept. Les seuils de décision V3 ont été choisis avant le TEST ; le score brut n'est \textbf{pas} une probabilité calibrée. La V3.1 n'est pas un nouveau modèle : elle normalise le contrat de décision et transmet les contradictions à l'agent.
+
+\newpage
+\section{Test final indépendant : prévision numérique}
+Le gel a été matérialisé par un fichier \texttt{freeze.json} et le TEST par deux opérations séparées : création d'un CSV de 2\,782 prévisions sans lecture des cibles, puis révélation des observations pour la seule notation finale. Le statut archivé est \texttt{TEST23\_FINAL\_SCORED\_ONCE\_NO\_REFIT}.
+
+\begin{figure}[h]\centering\includegraphics[width=.97\linewidth]{figure_mae_test23.pdf}
+\caption{Comparaison des MAE du CNN V1 et des baselines préspécifiées, sur les mêmes observations réservées du TEST23. Les valeurs sont des points d'indice Google Trends, non des volumes de ventes.}\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Résultats numériques indépendants et amélioration relative.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Horizon & $n$ & MAE CNN V1 & MAE baseline & Gain relatif\\\midrule
+M+1 & 1\,177 & 6,310 & 6,368 & 0,9\,\%\\
+M+3 & 963 & 8,486 & 9,948 & 14,7\,\%\\
+M+6 & 642 & 7,506 & 8,263 & 9,2\,\%\\\bottomrule
+\end{tabular}
+\end{table}
+Le CNN fait mieux que les baselines sur les trois horizons en moyenne agrégée, mais à M+1 le gain est faible. Des contre-performances M+1 subsistent dans certains marchés ; l'avantage du CNN ne doit donc pas être généralisé à chaque concept ou pays.
+
+\section{Test final indépendant : persistance et incertitude}
+Sur 642 fenêtres potentiellement évaluables à six mois, 206 échouent au contrôle de qualité ; 436 restent éligibles, dont 200 requièrent une revue d'incertitude. V3 accepte 236 décisions (156 maintiens, 80 essoufflements) : la couverture vaut $236/436=54{,}1\,\%$ parmi les signaux éligibles et $236/642=36{,}8\,\%$ sur toutes les fenêtres.
+
+\begin{table}[h]\centering\small
+\caption{Comparaison indépendante de V2 et V3 (les ensembles acceptés diffèrent).}
+\begin{tabular}{@{}p{.58\linewidth}rr@{}}\toprule
+Indicateur & V2 & V3\\\midrule
+Décisions acceptées & 218 & 236\\
+Couverture parmi les signaux éligibles & 50,0\,\% & 54,1\,\%\\
+Exactitude sur décisions acceptées & 80,7\,\% & 83,5\,\%\\
+Balanced accuracy sur décisions acceptées & 83,48\,\% & 83,52\,\%\\
+Précision des maintiens annoncés & 97,8\,\% & 93,6\,\%\\
+Précision des essoufflements annoncés & 68,3\,\% & 63,8\,\%\\
+Rappel des essoufflements parmi les éligibles & 63,2\,\% & 37,5\,\%\\\bottomrule
+\end{tabular}
+\end{table}
+Sur les seules 236 décisions acceptées par V3, la matrice de confusion (vérité en lignes : essoufflement, maintien ; prédiction en colonnes : essoufflement, maintien) est :
+\begin{equation}
+\begin{pmatrix}51&10\\29&146\end{pmatrix}.
+\end{equation}
+Ainsi, $146/156=93{,}59\,\%$ des maintiens annoncés correspondent au proxy observé, mais seulement $51/80=63{,}75\,\%$ des essoufflements annoncés. Les intervalles bootstrap descriptifs en rééchantillonnant les concepts valent environ $[85{,}3\,\%;99{,}3\,\%]$ pour le maintien et $[51{,}8\,\%;73{,}8\,\%]$ pour l'essoufflement.
+
+\section{Différences géographiques}
+\begin{table}[h]\centering\small
+\caption{Précision des essoufflements V3 par marché, sur les décisions acceptées.}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Marché & Alertes & Correctes & Précision\\\midrule
+France (FR) & 13 & 11 & 84,6\,\%\\
+Corée du Sud (KR) & 17 & 13 & 76,5\,\%\\
+États-Unis (US) & 13 & 8 & 61,5\,\%\\
+Japon (JP) & 30 & 17 & 56,7\,\%\\
+Émirats arabes unis (AE) & 7 & 2 & 28,6\,\%\\\midrule
+Total & 80 & 51 & 63,8\,\%\\\bottomrule
+\end{tabular}
+\end{table}
+Les effectifs par pays sont faibles et les fenêtres liées à un même concept sont dépendantes. Ces proportions ne doivent pas être interprétées comme des performances opérationnelles garanties par marché. Les variations géographiques justifient le maintien d'un statut de revue pour les alertes négatives et une validation prospective ultérieure.
+
+\section{Critères préenregistrés et verdict}
+\begin{table}[h]\centering\small
+\caption{Critères exploratoires fixés avant révélation du TEST23.}
+\begin{tabular}{@{}p{.66\linewidth}ll@{}}\toprule
+Critère & Seuil & Résultat\\\midrule
+Horizons numériques améliorés & $\ge 2/3$ & Oui (3/3)\\
+Couverture parmi éligibles & $\ge 40\,\%$ & Oui (54,1\,\%)\\
+Balanced accuracy acceptée & $\ge 80\,\%$ & Oui (83,5\,\%)\\
+Précision maintien annoncé & $\ge 90\,\%$ & Oui (93,6\,\%)\\
+Précision essoufflement annoncé & $\ge 80\,\%$ & \textbf{Non (63,8\,\%)}\\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Bilan : quatre critères sur cinq sont satisfaits.} Aucun post-traitement nouveau ne doit être sélectionné sur le TEST consommé puis validé sur ces mêmes concepts comme s'ils étaient inédits. Pour le produit, la décision de conservation du candidat est indépendante d'une prétention de certification commerciale : le résultat négatif est une propriété essentielle du domaine d'emploi.
+
+\section{Archivage, preuve et reproductibilité}
+La livraison contient un instantané des scripts des phases 1, 2, V2, V3, V3.1 et TEST23, les poids gelés, les fenêtres TRAIN/VALIDATION et les sorties TEST (prédictions scellées et résultats révélés). Chaque fichier archivé est contrôlé par son empreinte SHA-256.
+
+Les deux preuves suivantes sont des identifiants centraux de la chaîne :
+\begin{itemize}
+\item SHA-256 du gel :\par\noindent{\footnotesize\texttt{a9d42c8f84960a32541a6f984d6744511c58b2389e67929dde400313175cb534}}.
+\item SHA-256 du CSV de prévisions aveugles :\par\noindent{\footnotesize\texttt{34c0839589dac1844cc489db2f1ad73c8b6098315301e1184153ec0d4ef8f524}}.
+\end{itemize}
+Une anomalie a été identifiée dans un \emph{ancien} CSV de validation CNN V1, discordant avec les poids conservés. Une référence originale indépendante a permis de reproduire les 3\,224 prédictions avec un écart maximal inférieur à $2\times10^{-5}$ point. L'ancien fichier est conservé comme pièce historique et non écrasé. Les fichiers de gel originaux et la base complète GT150 sont à recopier localement depuis le dépôt source, après vérification stricte de leurs SHA : ils n'étaient pas contenus dans les éléments transférés pour la préparation de cette archive.
+
+\section{Premier agent documentaire et plan de validation}
+Le premier agent \texttt{agent\_v1} dispose d'une API FastAPI et de 18 cas opérationnels réels (M1/M2/M3) produits à la date d'octobre 2026. Il fournit une décision prudente, les prévisions M3, les alertes, les liens d'observation et, si un corpus documentaire effectivement vérifié est chargé, des extraits sourcés filtrés par date et marché. Une synthèse par LLM est optionnelle ; elle n'a pas été évaluée sur des réponses en ligne dans cette livraison.
+
+\textbf{Limite documentaire :} les corpus OFF/CAA évoqués par l'équipe ne figuraient pas dans les fichiers remis pour ce pack. Ils ne sont donc pas remplacés par des sources inventées. L'API répond explicitement lorsqu'aucun document vérifié n'est disponible. Le fonctionnement bout en bout sur de nouveaux concepts dépend encore de l'orchestration réelle de M1 et M2, de l'ingestion documentaire et de l'évaluation humaine des citations.
+
+\paragraph{Étapes recommandées.}\begin{enumerate}[leftmargin=18pt]
+\item Archiver le gel et le TEST23 consommé, avec empreintes et rapports immuables.
+\item Connecter les exports documentaires OFF/CAA authentiques, avec date de publication, URL et règles de droits.
+\item Relier les inférences vivantes de M1 et M2 au contrat V3.1, sans fuite d'information temporelle.
+\item Évaluer le retrieval, les citations, la fidélité des réponses LLM et les abstentions avec des experts.
+\item Organiser une validation prospective sur nouveaux concepts et instantanés Google Trends ; ne plus recycler TEST23 pour régler V3.
+\end{enumerate}
+
+\section{Conclusion}
+M3 produit une amélioration mesurée de prévision numérique sur un test indépendant et un signal utile pour la persistance relative de l'intérêt. Cependant, la précision des alertes d'essoufflement est insuffisante pour une décision autonome : l'agent doit maintenir une revue documentaire et humaine obligatoire. Le dispositif proposé est un \emph{prototype avancé, auditable et reproductible d'aide à la décision}, et non une prédiction certifiée de durée commerciale.
+
+\appendix
+\section{Sources internes d'audit}
+\begin{itemize}
+\item \texttt{outputs\_test23/test23\_metrics.json} : résultats primaires, critères et intervalles.
+\item \texttt{prediction\_manifest.json} et \texttt{predictions\_blind.csv} : preuve d'aveuglement.
+\item \texttt{source\_snapshot/M3/test23\_final/docs/PROTOCOLE\_VERROUILLE\_TEST23.json} : protocole.
+\item \texttt{source\_snapshot/M3/test23\_final/references/} : référence V1 reproduite.
+\item \texttt{source\_snapshot/M3/optimisation\_v3/} : sélection et modèle V3.
+\item \texttt{source\_snapshot/M3/pretest\_v31/} : contrats et audit de cohérence.
+\end{itemize}
+\end{document}

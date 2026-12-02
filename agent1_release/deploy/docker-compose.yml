@@ -1,0 +1,21 @@
+services:
+  sillage-api:
+    build:
+      context: ../..
+      dockerfile: agent1_release/deploy/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SILLAGE_ENV: production
+      SILLAGE_AGENT1_API_KEY: ${SILLAGE_AGENT1_API_KEY:?Set an API key in the deployment environment}
+      SILLAGE_GT_CSV: /run/sillage/gt150.csv
+      SILLAGE_M2_MODEL: /run/sillage/m2_frozen.joblib
+      SILLAGE_M1_EVENTS: /run/sillage/m1_events.csv
+    volumes:
+      - ${SILLAGE_PRIVATE_DATA_DIR:?Set an approved private data directory}:/run/sillage:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage[margin=24mm,top=27mm,bottom=25mm,headheight=23pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Inter}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{graphicx,float,caption,subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{lastpage}
+\usepackage{needspace}
+\usepackage{csquotes}
+\definecolor{bleunuit}{HTML}{183348}
+\definecolor{bleuclair}{HTML}{456D84}
+\definecolor{gris}{HTML}{667481}
+\definecolor{filet}{HTML}{CAD5DB}
+\definecolor{vertfonce}{HTML}{226D62}
+\definecolor{fond}{HTML}{F4F7F9}
+\hypersetup{colorlinks=true,linkcolor=bleunuit,urlcolor=bleuclair,citecolor=bleunuit,pdfauthor={Équipe SILLAGE — Groupe 22},pdftitle={SILLAGE M2 V4.3 — Étude, entraînement et évaluation},pdfsubject={Rapport académique de reproductibilité et validation expérimentale}}
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont={bf,color=bleunuit},textfont=it}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlist[itemize]{topsep=3pt,itemsep=2.5pt,leftmargin=1.35em}
+\setlist[enumerate]{topsep=3pt,itemsep=3pt,leftmargin=1.55em}
+\renewcommand{\arraystretch}{1.16}
+\titleformat{\section}{\Large\sffamily\bfseries\color{bleunuit}}{\thesection}{.75em}{}[\vspace{-2pt}\color{filet}\titlerule]
+\titleformat{\subsection}{\large\sffamily\bfseries\color{bleunuit}}{\thesubsection}{.7em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{bleuclair}}{\thesubsubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{17pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily SILLAGE \textbar{} Module M2 V4.3}
+\fancyhead[R]{\footnotesize\sffamily Rapport de recherche et d'ingénierie}
+\fancyfoot[L]{\footnotesize\color{gris}1\textsuperscript{er} décembre 2026 \textbar{} version gelée}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{filet}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\terme}[1]{\texttt{\small #1}}
+\newcommand{\emphfort}[1]{{\color{bleunuit}\textbf{#1}}}
+\newcommand{\figurepleine}[4]{\begin{figure}[p]\centering\includegraphics[width=#2\linewidth,height=.74\textheight,keepaspectratio]{#1}\caption{#3}\label{#4}\end{figure}}
+\lstdefinestyle{commands}{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,showstringspaces=false,backgroundcolor=\color{fond},frame=single,rulecolor=\color{filet},xleftmargin=4pt,xrightmargin=4pt,aboveskip=7pt,belowskip=8pt}
+\lstset{style=commands}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.8cm}
+{\sffamily\large\color{bleuclair} HACKATHON GIVAUDAN \textbar{} GROUPE 22\par}
+\vspace{.55cm}
+{\color{bleunuit}\rule{\textwidth}{2pt}\par}
+\vspace{1.15cm}
+{\sffamily\bfseries\Huge\color{bleunuit} SILLAGE\par}
+\vspace{.35cm}
+{\sffamily\LARGE\color{bleunuit} Module M2 — Version 4.3\par}
+\vspace{.95cm}
+{\huge Étude, entraînement, contrôle de fiabilité\par}
+{\huge et évaluation d'un classificateur\par}
+{\huge de trajectoires de tendances alimentaires\par}
+\vspace{1cm}
+{\Large\color{bleuclair}\sffamily Rapport académique et dossier de reproductibilité\par}
+\vfill
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.7cm}X@{}}
+Projet & SILLAGE — analyse des signaux de tendances alimentaires \\
+Livrable & M2 V4.3, candidat gelé pour l'intégration expérimentale M2--M3 \\
+Approche & Apprentissage non supervisé sur données réelles ; ajout de données synthétiques pour la supervision de l'incertitude \\
+Date de référence & 1\textsuperscript{er} décembre 2026 \\
+Traçabilité & Modèle final et protocole d'évaluation identifiés par empreintes SHA-256 \\
+\end{tabularx}
+\vspace{1cm}
+{\color{bleunuit}\rule{\textwidth}{1pt}\par}
+\vspace{.35cm}
+{\footnotesize\color{gris}Document technique de recherche appliquée. Les résultats d'évaluation mentionnent explicitement le statut réel ou synthétique des données et le caractère indépendant ou non des références.}\par
+\end{titlepage}
+
+\begin{abstract}
+Le module M2 de SILLAGE vise à caractériser les trajectoires d'intérêt pour des concepts alimentaires et à les distinguer entre \emph{buzz} et \emph{tendances durables}, tout en indiquant si le signal permet une interprétation opérationnelle. La version V4.3 s'appuie sur \textbf{147 concepts alimentaires issus de données réelles Google Trends techniquement contrôlées} et répartis sans recouvrement : 94 pour l'entraînement non supervisé, 23 pour l'audit réel sans étiquettes indépendantes et 30 pour un contrôle historique à labels provisoires. Le classificateur de trajectoires, fondé sur \emph{K-Means} ($K=2$), est ajusté exclusivement sur les 94 concepts réels d'entraînement. Une \textbf{augmentation synthétique ciblée} a été introduite afin de superviser séparément un détecteur d'incertitude temporelle, car les signaux réels disponibles ne fournissaient pas de vérité terrain indépendante suffisante pour cette tâche. Les 32 cas supplémentaires simulent une émergence dont l'historique visible est compatible avec deux prolongements futurs opposés.
+
+Après développement, ablations, contrôles qualité, validation croisée groupée et gel de la version, un test réservé sur \textbf{120 scénarios synthétiques clairement étiquetés} obtient une exactitude de \textbf{95,83\,\%}, un F1 macro de \textbf{0,9583} et un rappel des tendances de \textbf{98,33\,\%}. Un audit distinct est conduit sur les \textbf{23 concepts réels} : huit sorties sont jugées exploitables sous réserve de validation métier ; faute de labels indépendants, il ne permet pas de calculer d'exactitude réelle. Le présent rapport explicite ainsi les contributions, les limites de généralisation et les conditions nécessaires à une exploitation responsable dans les modules M3, FastAPI et RAG.
+\end{abstract}
+
+\noindent\textbf{Mots-clés :} analyse temporelle ; Google Trends ; K-Means ; ExtraTrees ; augmentation synthétique ; incertitude ; audit des données ; reproductibilité ; détection de tendances.
+
+\vspace{.5cm}
+\tableofcontents
+\clearpage
+
+\section{Contexte, problématique et contributions}
+\subsection{Place de M2 dans le système SILLAGE}
+SILLAGE constitue un dispositif modulaire destiné à transformer des signaux de recherche alimentaire en informations interprétables. Le module M1 identifie les concepts ; \textbf{M2 classe les trajectoires observées et explicite la fiabilité des décisions} ; M3 porte la modélisation prévisionnelle et la durée de persistance ; M4 contextualise les marchés ; M5/RAG relie les conclusions à leurs preuves. Un orchestrateur FastAPI est destiné à servir ces composants au produit.
+
+La question étudiée n'est pas \enquote{combien de ventes un aliment générera-t-il ?}, mais : \emph{la trajectoire d'intérêt observée jusqu'à une date donnée ressemble-t-elle davantage à un engouement transitoire ou à une tendance persistante, et peut-on afficher cette conclusion sans masquer les limites du signal ?}
+
+\subsection{Contributions réalisées}
+\begin{enumerate}
+\item Constitution et gel de \textbf{partitions disjointes par concept} au sein d'un corpus GT150 de données réellement collectées et soumises à des contrôles techniques.
+\item Comparaison historique des modèles supervisés V2 puis développement d'une approche non supervisée adaptée à la disponibilité limitée de labels fiables.
+\item Étude de sensibilité du nombre de clusters et des fenêtres historiques ; sélection du candidat $K=2$ sur le développement.
+\item \textbf{Ajout raisonné de données synthétiques} pour apprendre l'incertitude sur le futur, sans substituer ces observations au socle réel utilisé pour le clustering.
+\item Définition d'une politique à plusieurs statuts (exploitable, revue, abstention) et distinction entre qualité des données, saisonnalité, hétérogénéité géographique et ambiguïté temporelle.
+\item Gel, évaluation synthétique réservée et audit sur des concepts réellement observés, accompagnés de figures, manifestes, codes et protocoles de réentraînement.
+\end{enumerate}
+
+\section{Données réellement collectées et préparation}
+\subsection{Provenance du corpus GT150}
+La collecte technique GT150 couvre initialement 150 concepts. À l'issue des vérifications techniques, \textbf{147 concepts sont admis} ; les trois exclus sont \terme{cardamom}, \terme{fig} et \terme{pandan}. Le jeu retenu comporte \textbf{59\,784 observations mensuelles} réparties sur \textbf{636 séries concept--pays}, dans cinq marchés : France (FR), États-Unis (US), Japon (JP), Corée du Sud (KR) et Émirats arabes unis (AE). La fenêtre d'observation s'étend de \textbf{janvier 2019 à octobre 2026}, soit 94 mois possibles par série.
+
+Le fichier de référence techniquement contrôlé est \terme{02\_M3\_M4\_SERIES\_94MOIS\_TECH\_PASS.csv}. Il provient du répertoire local \terme{SILLAGE\_GT150\_TECH\_RELEASES/GT150\_TECH\_20261201T115640Z}. Des tables séparées conservent les observations initiales, la revue qualité, les cellules rejetées et les rapports d'intégrité. \emph{Un statut TECH\_PASS confirme la conformité technique, non la validation métier d'une tendance.}
+
+Les valeurs \emph{Google Trends} sont des \textbf{indices normalisés 0--100}. Ils ne correspondent ni à des volumes de ventes ni à des volumes de recherche directement comparables entre requêtes ou pays. Les zéros peuvent correspondre à un signal en dessous du seuil de publication et non à une absence absolue d'intérêt.
+
+\subsection{Découpage des données réelles}
+\begin{table}[htbp]\centering\small
+\caption{Partitions GT150 réelles, avec exclusivité des identifiants de concepts.}\label{tab:splits}
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}\toprule
+Partition & Concepts & Observations & Rôle expérimental \\\midrule
+TRAIN réel & 94 & 38\,070 & Ajustement de K-Means et diagnostics internes \\
+TEST réel & 23 & 10\,058 & Audit des comportements sans labels indépendants \\
+Référence historique & 30 & 11\,656 & Accord avec labels provisoires, sans indépendance métier \\\midrule
+Total & \textbf{147} & \textbf{59\,784} & Aucune intersection entre identifiants \\\bottomrule
+\end{tabularx}
+\end{table}
+
+La partition est réalisée au niveau de \terme{topic\_id} et non de chaque mois ou pays : une même série conceptuelle ne peut donc pas figurer simultanément dans TRAIN, TEST et référence historique. L'unité statistique du classificateur est \textbf{le concept}, et non l'observation mensuelle.
+
+\subsection{Reproductibilité du corpus}
+La vérification locale effectuée sur les vrais fichiers a confirmé les empreintes suivantes :
+\begin{itemize}
+\item TRAIN 94 : \terme{23b7d13925ceea7ba3adab731c0513ff25f2a60c127ae8c220179cb1b64d73e5} ;
+\item TEST 23 : \terme{c09b3011493442ab98c08fa613010a7fd76adbb7c07cf82903d36290f77c8778} ;
+\item Référence 30 : \terme{2b61a2ba48a4f91887caed00445946df4943ea4afed8b9cf4bf3ba56f265cfe7}.
+\end{itemize}
+Ces identifiants relient les données conservées sur l'ordinateur du projet aux expériences réalisées. Ils ne constituent pas une autorisation de publier les exports dans un dépôt public.
+
+\section{Pourquoi ajouter des données synthétiques ?}
+\subsection{Le problème d'apprentissage observé}
+Deux difficultés distinctes sont apparues au cours des expérimentations. Premièrement, la séparation \emph{buzz/tendance} pouvait être étudiée à partir de signatures temporelles, mais les labels métier indépendants restaient peu nombreux. Deuxièmement, \textbf{classer un historique ne suffit pas à savoir si son futur est discernable} : deux trajectoires initiales très similaires peuvent déboucher sur des situations différentes. Un classificateur binaire contraint à produire une classe risquerait alors d'exprimer une certitude injustifiée.
+
+Les premières simulations d'ambiguïté reposaient trop souvent sur la \emph{saisonnalité}, les \emph{différences entre marchés} ou une \emph{faible amplitude}. Or ces phénomènes ne constituent pas, à eux seuls, une absence d'information sur la persistance : une demande saisonnière peut se répéter durablement et un intérêt local peut être légitime. Une clarification conceptuelle était nécessaire.
+
+\subsection{Principe : futurs alternatifs pour un même passé}
+Pour enrichir spécifiquement \textbf{l'entraînement du détecteur d'incertitude}, nous avons ajouté \textbf{32 concepts synthétiques d'émergence récente}, construits autour d'historiques observables identiques ou équivalents jusqu'à la date de décision, mais compatibles avec deux prolongements simulés :
+\begin{enumerate}[label=\alph*)]
+\item un essoufflement après un engouement initial (issue de type buzz) ;
+\item un maintien ou une progression de l'intérêt (issue de type tendance durable).
+\end{enumerate}
+Les prolongements futurs servent à justifier le caractère ambigu du cas au moment de la décision. \textbf{Ils ne sont pas introduits dans les caractéristiques fournies au modèle.} Les scénarios ont été construits autour d'émergences récentes (3, 5, 8 et 11 mois) et de variations contrôlées de leur forme temporelle.
+
+Cette construction vise à apprendre au système à \textbf{différer une décision lorsque le passé disponible ne permet pas une distinction suffisamment fondée}. Elle ne crée pas de vérités terrain commerciales et ne démontre pas à elle seule une ambiguïté future universelle : la plausibilité des deux prolongements demeure une hypothèse à vérifier sur de nouveaux cas réels.
+
+\subsection{Préservation du socle réel et séparation des tâches}
+L'augmentation \textbf{n'a remplacé ni supprimé aucune donnée GT150 réelle}. Une vue combinée d'archivage contient 38\,070 observations réelles TRAIN et 12\,032 observations synthétiques nouvellement générées, soit \textbf{50\,102 lignes, dont 75,99\,\% réelles}. Ce ratio décrit la \emph{vue combinée}, \textbf{pas une matrice unique d'apprentissage dans laquelle tous les algorithmes seraient ajustés indistinctement}.
+
+\textbf{En pratique, deux apprentissages complémentaires ont été réalisés :}
+\begin{itemize}
+\item \emph{Classification des trajectoires} : \textbf{K-Means $K=2$ est ajusté sur les 94 concepts GT150 réels TRAIN uniquement}.
+\item \emph{Détection de l'incertitude} : un \textbf{ExtraTrees supervisé} est ajusté sur des scénarios synthétiques clairs de développement (360 concepts originaux et leurs variantes retenues) et sur les \textbf{32 nouveaux exemples d'émergence incertaine}. Les anciens labels d'ambiguïté fondés uniquement sur saisonnalité/pays/faiblesse sont mis à l'écart de la supervision.
+\end{itemize}
+Les données synthétiques complètent ainsi l'information manquante pour une tâche précise ; elles ne constituent pas une substitution aux observations réelles qui structurent la classification binaire.
+
+\subsection{Génération, indépendance et limites}
+Le corpus synthétique initial comporte 600 concepts (400 DEV et 200 réservés), avec trajectoires mensuelles multi-pays et, pour certaines familles, prolongements simulés archivés séparément. La réserve est distincte du développement. Les \textbf{32 nouveaux cas ne sont pas des copies} des anciens exemples de saisonnalité, divergence ou faible signal ; ils relèvent d'une autre définition de l'incertitude. Une similarité statistique fortuite ne saurait néanmoins être exclue par le seul choix d'identifiants différents.
+
+\begin{table}[htbp]\centering\small
+\caption{Rôle des données synthétiques dans le protocole.}\label{tab:synth}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}p{2.25cm}X@{}}\toprule
+Ensemble & Concepts & Usage \\\midrule
+DEV initial & 400 & 360 étiquetés buzz/tendance, 40 anciens cas «indéterminés» conservés en diagnostic \\
+Réserve initiale & 200 & 120 cas clairs pour le test binaire gelé ; 80 anciens «indéterminés» descriptifs \\
+Ajout ciblé TRAIN & 32 & Positifs d'incertitude de futur pour le détecteur, jamais test final indépendant \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Historique raisonné des versions et des tests}
+Chaque version répond à une question méthodologique. Le tableau \ref{tab:history} retrace les jalons sans amalgamer des métriques obtenues sur des populations différentes.
+\begin{longtable}{@{}p{2.2cm}p{4.0cm}p{7.5cm}@{}}
+\caption{Historique V2--V4.3 : objectif, méthode et conséquence.}\label{tab:history}\\
+\toprule Étape & Question ou intervention & Constats et décision \\\midrule\endfirsthead
+\multicolumn{3}{l}{\small\itshape Tableau \thetable{} — suite}\\\toprule Étape & Question ou intervention & Constats et décision \\\midrule\endhead
+V2 (29) & Première classification supervisée ; 7 descripteurs temporels ; Leave-One-Topic-Out & Régression logistique : 27/29 ; F1 macro 0,931. Labels historiques provisoires et apprentissage rétrospectif : résultat exploratoire.\\
+V2 (30) & Remplacement expérimental de \terme{oud} par \terme{pistachio}, comparaison LR / RF / XGBoost & Respectivement 28/30, 29/30 et 27/30. RF favorable dans ce référentiel, mais normalisation pistache hétérogène et label non vérifié.\\
+V3--V3.1 & Exploiter GT150 malgré l'absence de labels vérifiés sur la majorité des sujets & Passage au clustering et à un score temporel interprétable ; contrôle de cohérence avec l'historique, non mesure d'accuracy externe.\\
+V3.2 & Prévenir les fuites entre séries d'un même concept & Gel par sujet de trois ensembles réels 94/23/30 ; intégrité et séparation vérifiées.\\
+V4 initiale & Industrialiser les étapes et éprouver la classification sur DEV synthétique & $K=5$ : 358/360 cas clairs DEV corrects ; trop de cas en revue et définition de l'ambiguïté discutable.\\
+Ablation $K\times$fenêtre & Justifier le choix de $K$ et la longueur historique & 45 combinaisons ($K=2,\ldots,10$, cinq fenêtres) ; $K=2$ et 94 mois retenus après 360/360 sur DEV clair, résultat non indépendant.\\
+V4.1 & Ajouter un contrôle de fiabilité par arbres extra-aléatoires & 38/40 anciens cas indéterminés repérés en DEV OOF, mais ces labels sont conceptuellement trop larges et la généralisation au réel est faible.\\
+Audit de domaine & Comprendre l'écart entre signaux synthétiques et Google Trends réels & Intensité, pics, activité et zéros diffèrent nettement ; enrichissement DEV atténué fondé sur TRAIN réel uniquement.\\
+V4.2 & Évaluer l'effet des variantes atténuées & Rappel interne d'ambiguïté 64/73 (87,67\,\%) ; 82/710 revues de cas clairs ; réglages DEV seulement.\\
+V4.2 enrichie & Introduire 32 émergences à futurs alternatifs & 65/73 cas «indéterminés» repérés par la politique complète ; amélioration limitée, d'où une révision conceptuelle plutôt qu'un ajout massif.\\
+V4.3 & Séparer qualité, contexte et véritable incertitude ; garder K-Means réel & 32/32 cas d'incertitude détectés en CV groupée DEV ; 64/710 revues des cas clairs ; seuil 0,125 retenu sur OOF, pas sur un test indépendant.\\
+Test réservé & Évaluer le modèle gelé sans réentraînement & Sur 120 cas synthétiques clairs : 115/120 ; F1 macro 0,9583 ; rappel tendance 0,9833. GO expérimental, pas certification métier.\\
+\bottomrule
+\end{longtable}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth,keepaspectratio]{05_jalons_non_comparables.png}
+\caption{Synthèse visuelle des jalons ; les scores des différentes versions ne doivent pas être lus comme une même série statistique, les jeux de référence étant différents.}\label{fig:jalons}
+\end{figure}
+
+\subsection{Justification du protocole de tests}
+\begin{enumerate}
+\item \textbf{Contrôles d'intégrité et empreintes} : garantir que l'analyse et le modèle correspondent aux fichiers effectivement préparés.
+\item \textbf{Séparation par concept} : éviter qu'un sujet présent sous plusieurs pays ou mois apparaisse des deux côtés d'un découpage.
+\item \textbf{Validation Leave-One-Topic-Out de V2} : premier contrôle contre un sur-apprentissage trivial sur les mêmes sujets, malgré des labels limités.
+\item \textbf{Développement synthétique et ablations} : confronter les indicateurs à des phénomènes temporels identifiables et tester les hyperparamètres sans consulter la réserve.
+\item \textbf{Tests de perturbation et comparaison réel/synthétique} : vérifier la sensibilité aux indices faibles, zéros, niveaux d'activité et différences pays.
+\item \textbf{Validation croisée groupée du détecteur} : éviter qu'une variante d'un même scénario soit à la fois apprentissage et validation. Le seuil étant choisi sur ces mêmes prédictions OOF, il ne s'agit pas d'une évaluation finale indépendante.
+\item \textbf{Audit réel} : mesurer la couverture et le comportement opérationnel sur les signaux GT150 ; ne pas calculer de précision fictive en l'absence de vérités terrain.
+\item \textbf{Gel puis test synthétique réservé} : documenter une performance sur des cas absents de la sélection du candidat, sans modification ni nouvel ajustement du modèle.
+\end{enumerate}
+
+\section{Description du modèle final M2 V4.3}
+\subsection{Représentation temporelle et apprentissage K-Means}
+Les séries mensuelles sont vérifiées puis résumées par marché avant agrégation au niveau du concept. La version finale emploie \textbf{11 descripteurs} : concentration des pics, récent/pic, proportion de mois actifs, durée d'activité continue, évolution fin/début, stabilité, récent/histoire, contraste 3/12 mois, contraste ancien/récent, ancienneté du pic et volatilité récente. La liste exécutable et les formules de prétraitement sont dans \terme{SILLAGE\_M2\_V4/src/m2\_model.py}.
+
+Le pipeline \textbf{StandardScaler + KMeans} ($K=2$, \terme{n\_init=20}, graine 42) est ajusté sur les \textbf{94 concepts réels TRAIN}. L'orientation des clusters en classes s'appuie sur un score de persistance : environ 80\,\% du score individuel et 20\,\% du contexte de cluster, avec un seuil de décision de 0,50. Cette règle produit un \textbf{score d'orientation non calibré}, et non une probabilité de réussite économique.
+
+\subsection{Détecteur d'incertitude et contrôle qualité}
+Le détecteur utilise un \emph{ExtraTreesClassifier} (240 arbres, profondeur maximale 8, minimum de 3 observations par feuille, équilibrage des classes, graine 42), entraîné sur \textbf{des exemples synthétiques de trajectoires claires et d'émergences ambiguës}. Les descripteurs portent notamment sur la couverture pays, les zéros, l'amplitude, les fluctuations, les variations annuelles, la saisonnalité et la dispersion géographique. Il produit un \emph{indice de risque non calibré} ; le seuil V4.3 est fixé à \textbf{0,125}, sélectionné lors du développement en validation croisée groupée.
+
+La politique d'affichage distingue cinq états :
+\begin{itemize}
+\item \terme{CLASSIFICATION\_EXPLOITABLE\_SOUS\_RESERVE\_VALIDATION\_METIER} ;
+\item \terme{REVUE\_AMBIGUITE} ;
+\item \terme{REVUE\_MODELE} ;
+\item \terme{REVUE\_QUALITE} ;
+\item \terme{ABSTENTION\_QUALITE}.
+\end{itemize}
+
+La \textbf{saisonnalité} et la \textbf{divergence géographique} sont conservées comme informations contextuelles, sans équivalence automatique avec une ambiguïté. Un historique insuffisant peut entraîner une abstention explicite. Les règles QA restent techniques et peuvent produire des faux refus sur certains marchés ou termes de niche ; elles devront être évaluées sur des exemples métier vérifiés.
+
+\section{Résultats expérimentaux}
+\subsection{Évaluation du développement — signal de sélection}
+La V4.3 a été choisie à partir de résultats de développement. Sur 360 exemples synthétiques clairs du DEV original, le F1 macro vaut 1,00 dans le rapport de développement. Le détecteur d'incertitude obtient, sur cinq folds groupés, \textbf{32/32} cas d'émergence incertaine repérés, avec \textbf{64/710} cas clairs mis en revue par la politique complète (9,01\,\%). La sélection du seuil a été effectuée sur ces scores OOF : \textbf{ces valeurs caractérisent le développement, pas une performance indépendante}. Elles ne doivent pas être substituées aux résultats du test réservé.
+
+\subsection{Test final synthétique après gel}
+Le test réservé comprend 200 scénarios synthétiques non utilisés pour choisir la V4.3. Les \textbf{120 scénarios binaires} (60 buzz et 60 tendances) possèdent des labels générés adaptés à l'évaluation de la classification. Les \textbf{80 autres} décrivent principalement saisonnalité, différences de pays et faible signal : ils sont conservés comme diagnostics, mais ne permettent pas de mesurer un rappel indépendant de «véritable incertitude du futur».
+
+\begin{table}[htbp]\centering\small
+\caption{Matrice de confusion V4.3 sur les 120 scénarios synthétiques clairs réservés.}\label{tab:cm}
+\begin{tabular}{@{}lcc@{}}\toprule
+& Prédit buzz & Prédit tendance \\\midrule
+Référence buzz (60) & \textbf{56} & 4 \\
+Référence tendance (60) & 1 & \textbf{59} \\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Indicateurs finaux issus du test synthétique réservé.}\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+Indicateur & Résultat \\\midrule
+Exactitude binaire synthétique & \textbf{115/120 = 95,83\,\%} \\
+F1 macro synthétique & \textbf{0,958307} \\
+Rappel de la classe tendance & \textbf{59/60 = 98,33\,\%} \\
+Rappel de la classe buzz & 56/60 = 93,33\,\% \\
+Erreur buzz $\rightarrow$ tendance & 4 cas \\
+Erreur tendance $\rightarrow$ buzz & 1 cas \\
+Cas clairs placés en revue ou non exploitables & 19/120 = 15,83\,\% \\
+Cas clairs déclarés exploitables & 101/120 = 84,17\,\% \\
+Exactitude parmi les seuls exploitables & 100/101 = 99,01\,\% \\
+Abstentions qualité déclarées à tort exploitables & 0 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.75\linewidth]{01_matrice_confusion_120.png}
+\caption{Matrice de confusion du test synthétique final. La diagonale correspond aux décisions correctes par rapport aux étiquettes du générateur.}\label{fig:cm}
+\end{figure}
+
+\subsection{Analyse des performances par famille}
+\begin{table}[htbp]\centering\small
+\caption{Exactitude par famille sur les 120 scénarios synthétiques réservés.}\label{tab:family}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Famille temporelle & Corrects & Exactitude \\\midrule
+Buzz : pic puis chute & 20/20 & 100\,\% \\
+Buzz : rebonds puis déclin & \textbf{16/20} & \textbf{80\,\%} \\
+Buzz : repli lent & 20/20 & 100\,\% \\
+Tendance : pic puis socle durable & 19/20 & 95\,\% \\
+Tendance : plateau & 20/20 & 100\,\% \\
+Tendance : progression & 20/20 & 100\,\% \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.83\linewidth]{02_accuracy_par_famille.png}
+\caption{Répartition des performances par famille synthétique ; la famille «buzz à rebonds puis déclin» concentre quatre des cinq erreurs.}\label{fig:families}
+\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.79\linewidth]{03_couverture_reserve_120.png}
+\caption{Couverture du contrôle de fiabilité sur les 120 cas synthétiques clairs. Le taux de 99,01\,\% sur les cas exploitables doit toujours être rapporté avec la couverture de 84,17\,\%.}\label{fig:coverage}
+\end{figure}
+
+\subsection{Audit du modèle sur les données réelles}
+\textbf{L'évaluation réelle a bien été réalisée.} Le modèle V4.3 gelé a été appliqué aux \textbf{23 concepts TEST GT150 authentiques}, à l'aide de \terme{audit-real}, sans nouvel ajustement des paramètres. Les statuts obtenus sont :
+\begin{table}[htbp]\centering\small
+\caption{Décisions V4.3 sur les 23 concepts réels TEST, distinctes du test synthétique.}\label{tab:real}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+Statut opérationnel & Nombre \\\midrule
+Classification exploitable sous réserve de validation métier & \textbf{8} \\
+Revue d'ambiguïté & 8 \\
+Revue qualité & 4 \\
+Abstention qualité & 2 \\
+Revue modèle & 1 \\\midrule
+Total & \textbf{23} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+La couverture exploitable observée sur ces signaux réels est \textbf{8/23 = 34,78\,\%}. Les 23 sujets ne possédant pas de labels métier nouveaux et indépendants, il n'est pas possible de calculer une matrice de confusion ni une exactitude réelle à partir de ce sous-ensemble. Les \textbf{30 concepts historiques réels} ont également été audités : l'accord avec leurs labels provisoires atteint \textbf{29/30 = 96,67\,\%}, sans constituer une validation indépendante puisque ces références ont déjà été mobilisées durant la conception.
+
+Un diagnostic interne sur \textbf{94 concepts réels TRAIN} donne 27 sorties exploitables, 36 revues d'ambiguïté, 16 revues qualité et 15 abstentions. Il permet d'observer le comportement du contrôle qualité mais ne représente pas un test externe de précision.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.82\linewidth]{04_statuts_test_reel_23.png}
+\caption{Répartition des statuts sur des concepts alimentaires réellement observés (GT150 TEST, $n=23$). Aucun indicateur d'exactitude n'est inféré sans labels indépendants.}\label{fig:real}
+\end{figure}
+
+\subsection{Diagnostic des 80 anciens scénarios «indéterminés»}
+Parmi les 80 scénarios additionnels du test synthétique, 54 obtiennent une sortie exploitable, 18 une revue qualité, 6 une abstention et 2 une revue d'ambiguïté. Les familles initiales comprennent 27 divergences de marchés, 26 trajectoires saisonnières et 27 faibles signaux. Les données sont conservées à des fins descriptives mais ne sont \textbf{pas réinterprétées artificiellement comme 80 vérités d'incertitude temporelle}.
+
+\section{Analyse des erreurs et de leurs conséquences}
+\begin{table}[htbp]\centering\footnotesize
+\caption{Cinq erreurs du classificateur sur la réserve synthétique ; effet du filtrage opérationnel.}\label{tab:errors}
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}p{1.45cm}p{1.55cm}X@{}}\toprule
+Identifiant & Référence & Prédiction & Traitement \\\midrule
+\terme{000259} & buzz & tendance & Revue modèle ; erreur retenue \\
+\terme{000320} & tendance & buzz & Revue modèle ; erreur retenue \\
+\terme{000387} & buzz & tendance & Revue qualité ; erreur retenue \\
+\terme{000420} & buzz & tendance & Revue qualité ; erreur retenue \\
+\terme{000546} & buzz & tendance & \textbf{Exploitable ; erreur non bloquée} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Quatre erreurs concernent les buzz à rebonds successifs puis déclin} ; l'autre relève d'une tendance caractérisée par un pic suivi d'un socle persistant. La politique de contrôle arrête quatre erreurs sur cinq, mais en laisse passer une. Cette observation motive un travail futur sur la persistance, les ruptures et les signaux de retournement, sans transformer rétroactivement la réserve déjà consultée en données d'optimisation.
+
+\begin{figure}[p]\centering\includegraphics[height=.79\textheight,width=\linewidth,keepaspectratio]{06_courbes_5_erreurs.png}
+\caption{Trajectoires des cinq erreurs de classification sur les séries synthétiques du test réservé. Les courbes par pays décrivent des indices d'intérêt simulés et non des volumes de ventes réels.}\label{fig:errors}
+\end{figure}
+\clearpage
+
+\section{Discussion : résultats, limites et validité}
+\subsection{Interprétation correcte des performances}
+Les performances élevées de V4.3 sur 120 cas réservés synthétiques montrent qu'elle identifie correctement la majorité des formes temporelles \emph{prévues par le générateur}. En parallèle, la couverture de seulement 34,78\,\% sur les 23 concepts GT150 réels met en évidence un \textbf{décalage de domaine} entre scénarios construits et signaux collectés. La difficulté ne se réduit pas aux erreurs de classe : il faut aussi analyser pourquoi certaines séries sont mises en revue ou en abstention.
+
+\subsection{Limites scientifiques}\begin{enumerate}
+\item \textbf{Vérité terrain métier} : 23 TEST réels sans labels indépendants ; 30 références historiques provisoires et non aveugles.
+\item \textbf{Plausibilité du synthétique} : les mécanismes simulés sont des approximations du monde réel ; 32 positifs de même famille ne prouvent pas la généralisation de l'incertitude.
+\item \textbf{Évaluation de l'incertitude} : l'objectif de rappel sur des ambiguïtés futures indépendantes reste non mesuré, car les 80 anciens labels ne correspondent pas à cette définition.
+\item \textbf{Temporalité} : les exports Google Trends peuvent être renormalisés rétrospectivement ; une évaluation «as-of» ne doit utiliser aucune information disponible seulement après la date simulée.
+\item \textbf{Différences géographiques et linguistiques} : traductions, requêtes, portée des exports et niches locales modifient l'interprétation d'un indice.
+\item \textbf{Scores non calibrés} : ni l'orientation binaire ni le risque détecté ne doivent être présentés comme une probabilité métier démontrée.
+\item \textbf{Biais de sélection} : la réserve de 200 concepts a été ouverte après gel et ne peut plus servir de nouveau test indépendant lors d'une future mise à jour.
+\end{enumerate}
+
+Ces précautions rejoignent les principes méthodologiques de validation et de reproductibilité des systèmes d'apprentissage statistique et temporel, notamment la nécessité de contrôler l'information disponible au moment d'une prévision \cite{pedregosa2011,bergmeir2018}.
+
+\section{Reproductibilité et livraison de la version retenue}
+\subsection{Code, modèle et preuves d'intégrité}
+Le dépôt de livraison est \href{https://github.com/Hetic-Hackathon-Givaudan-2026-Groupe-22/sillage-ia}{\terme{Hetic-Hackathon-Givaudan-2026-Groupe-22/sillage-ia}}, dans le sous-répertoire \terme{M2/}. Le programme V4.3 est \terme{M2/SILLAGE\_M2\_V4/v43/run\_v43.py} et dépend des modules historiques \terme{src}, \terme{v41} et \terme{v42}. Le générateur des 32 exemples est conservé dans \terme{v42/augmentation\_indetermine/}.
+
+Le fichier exact du modèle final a été retrouvé et vérifié sur l'ordinateur du projet :
+\begin{quote}\footnotesize\ttfamily
+M2/SILLAGE\_M2\_V4/v43/runs/v43\_dev\_001/01\_models/modele\_v43.joblib
+\end{quote}
+Son empreinte SHA-256 est \terme{5332338396a67789fabc31125d547060b19f403976eb40aae96f277f85653f04}. Cette empreinte identifie le fichier effectivement évalué. Reproduire un apprentissage ultérieur avec le même code constitue une \emph{nouvelle instance}, qui doit recevoir un nouvel identifiant de run.
+
+\subsection{Procédure opérationnelle de réentraînement (Git Bash, Windows)}
+L'organisation ci-dessous préserve les anciens fichiers, conserve des identifiants de run uniques et nécessite la présence locale des véritables partitions GT150 ainsi que des données synthétiques de développement :
+\begin{lstlisting}
+cd ~/Projects/Givaudan/sillage-ia/M2
+py -3.12 -m pip install -r SILLAGE_M2_V4/requirements.txt
+py -3.12 tools/verifier_release.py
+py -3.12 SILLAGE_M2_V4/v43/tests/test_v43_sanity.py
+
+# Verifier les vrais fichiers archivés dans le projet
+py -3.12 tools/collecter_artefacts_locaux.py inspect \
+  --source ~/Projects/Givaudan/SILLAGE_M2_V4
+
+# Regenerer les exemples synthetiques d'incertitude (nouvel ID)
+py -3.12 SILLAGE_M2_V4/v42/augmentation_indetermine/run_augmentation.py \
+  prepare --dataset-id futurefork_replay_002
+
+# Nouvelle instance d'entrainement, sans ecraser le run historique
+py -3.12 SILLAGE_M2_V4/v43/run_v43.py \
+  develop --dataset-id futurefork_replay_002 --run-id v43_retrain_002
+
+# Audit reel sans nouveau fit
+py -3.12 SILLAGE_M2_V4/v43/run_v43.py \
+  audit-real --run-id v43_retrain_002
+\end{lstlisting}
+Le corpus synthétique DEV initial de 400 concepts et ses fichiers de labels doivent être présents à l'emplacement attendu par le code. Les 200 cas de réserve historique ont déjà été consultés : leur réutilisation constitue un \textbf{replay technique}, jamais une nouvelle preuve indépendante.
+
+\subsection{Archivage public / privé}
+Les scripts, tests, figures, rapports, résultats synthétiques et contrats API sont publiables dans \terme{M2/} sous réserve de revue d'équipe. Les partitions GT150 réelles, les exports sources et les poids \terme{joblib} restent dans les sous-dossiers \terme{M2/data/} et \terme{M2/SILLAGE\_M2\_V4/} de l'ordinateur local, \textbf{exclus du Git public} en attendant la vérification des droits de diffusion. La traçabilité est assurée par les fichiers manifestes et les SHA-256. Un modèle \terme{joblib} ne doit être chargé que depuis une source de confiance.
+
+\section{Perspectives : M3, intégration produit et évaluations futures}
+\subsection{Complémentarité M2--M3}
+M2 établit un profil rétrospectif et exprime les conditions de fiabilité de sa classification. \textbf{M3 pourra compléter cette information à l'aide de fenêtres temporelles glissantes et d'un réseau convolutif unidimensionnel (CNN 1D)} pour estimer l'évolution à horizons fixés. Cette architecture reste une piste à évaluer, et non une garantie de correction des erreurs de M2.
+
+Pour prévenir la fuite temporelle, toute variable issue de M2 transmise à M3 doit être recalculée \emph{à la date de décision} :
+\begin{equation}
+\mathbf{z}_{i,t}^{(M2)}=f_{M2}\!\left(\{x_{i,\tau}:\tau\le t\}\right),
+\qquad \widehat{y}_{i,t+h}^{(M3)}=g_{M3}(\mathbf{x}_{i,\le t},\mathbf{z}_{i,t}^{(M2)}).
+\end{equation}
+Il faudra comparer à jeux et dates identiques \textbf{une baseline naïve, M3 seul et M3 enrichi par M2}, puis conduire une ablation des statuts QA. Les sorties de M2 ne constituent jamais des labels de vérité terrain pour M3.
+
+\subsection{Programme de validation recommandé}
+\begin{enumerate}
+\item Définir opérationnellement la durabilité à $+3$, $+6$ et $+12$ mois, selon l'indice de recherche, le marché et des critères métier documentés.
+\item Produire une \textbf{annotation aveugle et contradictoire des 23 concepts réels TEST}, avec au moins deux experts et une procédure d'arbitrage indépendante des prédictions.
+\item Construire une \textbf{nouvelle réserve} pour évaluer la reconnaissance des véritables incertitudes futures, avec mécanismes distincts des 32 scénarios d'entraînement.
+\item Mesurer par horizon et par marché l'exactitude, les erreurs, la couverture, les faux refus et la dérive du score ; archiver les exports horodatés.
+\item Étudier sur un nouveau jeu les \emph{buzz à rebonds puis déclin}, les changements de régime et les signaux faibles interprétables, sans recalibrer rétrospectivement le test final consommé.
+\item Exposer dans FastAPI/RAG les statuts, dates, sources, périmètres géographiques, versions et raisons de revue afin de distinguer \emph{observé}, \emph{classifié} et \emph{prédit}.
+\end{enumerate}
+
+\section{Conclusion}
+La version \textbf{M2 V4.3 repose sur un apprentissage réel de la structure des trajectoires} : son classificateur K-Means a été ajusté sur les \textbf{94 concepts GT150 réellement collectés et nettoyés}. L'introduction des données synthétiques n'a pas remplacé cet entraînement ; elle a répondu à un problème spécifique, \textbf{celui de la détection de l'incertitude lorsque des futurs opposés restent compatibles avec un même historique observable}. Cette augmentation méthodologique a conduit à une séparation plus rigoureuse entre classification, qualité des données et incertitude temporelle.
+
+Les résultats sur la réserve synthétique (F1 macro \textbf{0,9583}, rappel tendance \textbf{98,33\,\%}) satisfont les objectifs mesurables de la version gelée. L'audit sur les 23 concepts réels documente également la capacité opérationnelle et les motifs de refus, sans fournir artificiellement une accuracy réelle non mesurée. \textbf{M2 V4.3 peut donc être retenu pour l'intégration expérimentale à SILLAGE}, avec conservation des données, du code, des matrices, des figures et des limites, et avec une feuille de route explicite vers une validation métier et prospective indépendante.
+
+\clearpage
+\appendix
+\section{Courbes détaillées des cinq erreurs du test synthétique}
+Chaque figure présente la trajectoire du concept synthétique concerné. Ces courbes servent à comprendre des modes d'échec du classificateur et ne doivent pas être confondues avec les trajectoires GT150 réelles.
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{courbe_erreur_syn_m2v4_000259.png}\caption{Cas 000259 : buzz synthétique à rebonds puis déclin, prédit tendance ; retenu en revue modèle.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{courbe_erreur_syn_m2v4_000320.png}\caption{Cas 000320 : tendance synthétique avec pic puis socle, prédite buzz ; retenue en revue modèle.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{courbe_erreur_syn_m2v4_000387.png}\caption{Cas 000387 : buzz synthétique à rebonds puis déclin, prédit tendance ; retenu en revue qualité.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{courbe_erreur_syn_m2v4_000420.png}\caption{Cas 000420 : buzz synthétique à rebonds puis déclin, prédit tendance ; retenu en revue qualité.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{courbe_erreur_syn_m2v4_000546.png}\caption{Cas 000546 : buzz synthétique à rebonds puis déclin, prédit tendance et déclaré exploitable ; erreur restant non bloquée.}\end{figure}
+\clearpage
+\section{Glossaire, empreintes et liste des pièces}
+\textbf{OOF} : \emph{out of fold}, prédictions produites lorsque le groupe étudié est absent de l'apprentissage du fold ; ici utilisées également pour régler un seuil de développement.
+
+\textbf{Holdout} : ensemble réservé avant gel ; les 200 scénarios synthétiques ont été ouverts une fois et ne sont plus un test vierge.
+
+\textbf{QA} : vérifications de qualité du signal ; distinctes d'une classe temporelle ou du risque intrinsèque sur le futur.
+
+\textbf{Couverture sélective} : proportion de concepts dont la classe est jugée exploitable ; doit être publiée avec l'exactitude parmi ces cas.
+
+\textbf{As-of} : date maximale des observations disponibles lors d'une décision ou prévision historique.
+
+\textbf{Fichiers principaux de référence dans le dépôt} :
+\begin{itemize}
+\item \terme{M2/SILLAGE\_M2\_V4/v43/run\_v43.py} : entraînement, audit réel, inférence ;
+\item \terme{M2/SILLAGE\_M2\_V4/src/m2\_model.py} : features, classificateur et score ;
+\item \terme{M2/SILLAGE\_M2\_V4/v42/augmentation\_indetermine/} : simulation d'incertitude de futur ;
+\item \terme{M2/SILLAGE\_M2\_V4/v43/evaluation\_finale/} : gel, test final et contrôles ;
+\item \terme{M2/resultats/final\_200/} : matrice, métriques, sorties synthétiques et analyse familiale ;
+\item \terme{M2/figures/} : figures finales et courbes d'erreurs ;
+\item \terme{M2/data/collecte\_gt150/} : collecte technique réelle, conservée localement ;
+\item \terme{M2/SILLAGE\_M2\_V4/data/GT150\_V32\_FIGE/} : partitions 94/23/30, conservées localement.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{pedregosa2011} F. Pedregosa et al., \emph{Scikit-learn: Machine Learning in Python}, Journal of Machine Learning Research, vol. 12, p. 2825--2830, 2011. \url{https://www.jmlr.org/papers/v12/pedregosa11a.html}.
+\bibitem{geurts2006} P. Geurts, D. Ernst et L. Wehenkel, \emph{Extremely randomized trees}, Machine Learning, vol. 63, p. 3--42, 2006. \url{https://doi.org/10.1007/s10994-006-6226-1}.
+\bibitem{bergmeir2018} C. Bergmeir, R. J. Hyndman et B. Koo, \emph{A note on the validity of cross-validation for evaluating autoregressive time series prediction}, Computational Statistics \& Data Analysis, vol. 120, p. 70--83, 2018. \url{https://doi.org/10.1016/j.csda.2017.11.003}.
+\bibitem{internal} Équipe SILLAGE -- Groupe 22, \emph{Code source, rapports de développement V4.1--V4.3, manifestes SHA-256, audit GT150 et résultats du test synthétique réservé}, archive M2 du dépôt \url{https://github.com/Hetic-Hackathon-Givaudan-2026-Groupe-22/sillage-ia}, 2026.
+\end{thebibliography}
+\end{document}

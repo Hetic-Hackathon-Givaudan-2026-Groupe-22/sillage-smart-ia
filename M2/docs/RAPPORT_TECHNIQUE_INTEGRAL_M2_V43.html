@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>SILLAGE M2 V4.3 ��� Dossier technique int��gral</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="style_rapport.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SILLAGE M2 V4.3 ��� Dossier technique int��gral</h1>
+</header>
+<h1 id="sillage-module-m2-dossier-technique-intégral-v4.3">SILLAGE —
+Module M2, dossier technique intégral V4.3</h1>
+<p><strong>Version de référence : M2 V4.3 · Gel et évaluation finale du
+1er décembre 2026</strong><br />
+<strong>Statut : GO pour intégration expérimentale M2 → M3 ; validation
+commerciale indépendante NON acquise</strong><br />
+<strong>Périmètre : classification rétrospective buzz / tendance
+durable, contrôle qualité, incertitude et transmission vers M3, FastAPI
+et RAG.</strong></p>
+<blockquote>
+<p><strong>À lire avant publication.</strong> Ce document distingue
+systématiquement observations réelles, labels historiques provisoires,
+données synthétiques, données de développement et test réservé. Les
+résultats du test de 120 exemples synthétiques ne sont PAS une mesure de
+précision sur les tendances alimentaires réelles. Le modèle final
+entraîné sur le PC de l’équipe ne peut pas être reconstitué à partir du
+seul SHA-256 ; son fichier <code>modele_v43.joblib</code> doit être
+archivé séparément par l’équipe. Les partitions GT150 réelles doivent
+être récupérées depuis la machine de travail : les petits fichiers
+<code>demo_...</code> des essais internes ne sont PAS des exports
+réels.</p>
+</blockquote>
+<h2 id="table-des-matières">Table des matières</h2>
+<ol type="1">
+<li>Décision et synthèse exécutive</li>
+<li>Objectif produit et rôle des modules</li>
+<li>Données, provenance, partitions et droits</li>
+<li>Historique complet V2 → V4.3</li>
+<li>Architecture et modèle final</li>
+<li>Caractéristiques, décisions et politiques QA</li>
+<li>Protocole expérimental et raison de chaque test</li>
+<li>Résultats définitifs, matrices et courbes</li>
+<li>Lecture des erreurs individuelles</li>
+<li>Tests de robustesse, incertitude et limites</li>
+<li>Réentraînement reproductible et artefacts nécessaires</li>
+<li>Interface M2 → M3, FastAPI, RAG</li>
+<li>Projections et plan d’amélioration</li>
+<li>Checklist de livraison Git et protection des données</li>
+<li>Glossaire, inventaire et traçabilité</li>
+</ol>
+<hr />
+<h2 id="décision-et-synthèse-exécutive">1. Décision et synthèse
+exécutive</h2>
+<p><strong>Décision en date du 1er décembre 2026 :</strong> conserver
+<strong>M2 V4.3</strong> comme candidat stable pour
+l’<strong>intégration expérimentale</strong> de SILLAGE. Ne pas annoncer
+de précision commerciale « validée sur de vraies tendances » avant
+obtention de nouvelles références métier indépendantes. La réserve
+synthétique originale de 200 concepts a été ouverte <strong>une seule
+fois après gel</strong> ; elle est désormais <strong>consommée</strong>
+et ne doit pas servir à retoucher V4.3 tout en continuant à être appelée
+« test indépendant ».</p>
+<p>Sur les <strong>120 concepts synthétiques réservés clairement
+étiquetés</strong> (60 buzz, 60 tendances) :</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicateur</th>
+<th style="text-align: right;">Test final V4.3</th>
+<th>Interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accuracy</td>
+<td style="text-align: right;"><strong>115/120 = 95,83 %</strong></td>
+<td>Accord avec étiquettes du générateur synthétique</td>
+</tr>
+<tr class="even">
+<td>F1 macro</td>
+<td style="text-align: right;"><strong>0,958307</strong></td>
+<td>Atteint l’objectif ≥ 0,95</td>
+</tr>
+<tr class="odd">
+<td>Rappel des tendances</td>
+<td style="text-align: right;"><strong>59/60 = 98,33 %</strong></td>
+<td>Atteint l’objectif ≥ 0,95</td>
+</tr>
+<tr class="even">
+<td>Erreurs buzz→tendance</td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td>Faux positifs de tendance</td>
+</tr>
+<tr class="odd">
+<td>Erreurs tendance→buzz</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td>Faux négatif de tendance</td>
+</tr>
+<tr class="even">
+<td>Cas clairs mis en revue/non exploitables</td>
+<td style="text-align: right;"><strong>19/120 = 15,83 %</strong></td>
+<td>Inférieur à la borne 20 %</td>
+</tr>
+<tr class="odd">
+<td>Décisions exploitables sur ces 120</td>
+<td style="text-align: right;"><strong>101/120</strong></td>
+<td>Couverture sélective 84,17 %</td>
+</tr>
+<tr class="even">
+<td>Exactitude parmi ces 101 exploitables</td>
+<td style="text-align: right;"><strong>100/101 = 99,01 %</strong></td>
+<td><strong>Sélective et synthétique seulement</strong></td>
+</tr>
+<tr class="odd">
+<td>Sorties exploitables malgré QA abstention</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td>Sécurité interne de la politique</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Un sixième critère n’est PAS validé par le holdout :</strong>
+le rappel des véritables incertitudes sur le futur. Les 80 cas
+synthétiques initialement dits « indéterminés » sont 27 divergences de
+pays, 26 saisonnalités et 27 signaux faibles : <strong>aucune de ces
+propriétés n’implique, à elle seule, une incertitude
+temporelle</strong>. Ils sont conservés comme scénarios de diagnostic et
+n’entrent pas dans un score indépendant d’ambiguïté.</p>
+<p>Sur les <strong>23 concepts GT150 réels TEST</strong>, V4.3 a fourni
+: <strong>8 sorties exploitables sous réserve</strong>, 8 revues
+d’ambiguïté, 4 revues qualité, 2 abstentions et 1 revue modèle.
+<strong>Aucune accuracy réelle</strong> ne peut être calculée sans
+vérités terrain indépendantes. Sur les <strong>30 labels historiques
+provisoires</strong>, accord <strong>29/30</strong> : utile comme
+contrôle de continuité, pas comme validation scientifique finale.</p>
+<figure>
+<img src="../figures/01_matrice_confusion_120.png"
+alt="Matrice de confusion finale" />
+<figcaption aria-hidden="true">Matrice de confusion finale</figcaption>
+</figure>
+<h2 id="objectif-produit-et-architecture-globale">2. Objectif produit et
+architecture globale</h2>
+<p>SILLAGE vise à transformer des signaux de recherche alimentaire
+hétérogènes en décisions <strong>traçables et utiles</strong> :</p>
+<ul>
+<li><strong>M1</strong> identifie les concepts alimentaires et organise
+les sources.</li>
+<li><strong>M2</strong> caractérise la trajectoire observée et classe un
+concept en <strong>buzz</strong> ou <strong>tendance durable</strong>,
+tout en portant les limites des données et la qualité de la
+décision.</li>
+<li><strong>M3</strong> projette l’évolution future avec un modèle
+temporel (CNN 1D et fenêtres glissantes sont une piste d’architecture à
+valider), avec estimations de durée et d’horizon.</li>
+<li><strong>M4</strong> contextualise les différences par marché et les
+opportunités locales.</li>
+<li><strong>M5</strong> et le <strong>RAG</strong> relient affirmations,
+sources, prédictions et dates.</li>
+<li>Le <strong>backend FastAPI</strong> unifie les sorties destinées au
+Product.</li>
+</ul>
+<p><strong>Ce que M2 ne fait pas :</strong> il ne prédit pas à lui seul
+combien de mois durera une tendance, ne détecte pas automatiquement un
+volume de ventes et ne fournit pas une probabilité métier calibrée. Les
+indices Google Trends 0–100 sont <strong>relatifs à la requête, à la
+fenêtre d’export et au périmètre de normalisation</strong> ; on ne les
+additionne pas comme des ventes entre pays.</p>
+<p><strong>Unité statistique</strong> : le <code>topic_id</code>
+(concept), jamais un mois ou une ligne pays/mois considérée comme
+exemple d’apprentissage indépendant. La classe M2 actuelle est
+<strong>globale par concept</strong> ; les écarts entre pays sont
+fournis comme contexte plutôt que transformés sans justification en
+plusieurs classes locales.</p>
+<h2 id="données-provenance-et-séparation-stricte">3. Données, provenance
+et séparation stricte</h2>
+<h3 id="gt150-et-lhistoire-des-données">3.1 GT150 et l’histoire des
+données</h3>
+<p>Le projet décrit <strong>150 concepts</strong>, dont <strong>147
+admis aux contrôles techniques</strong> et <strong>3 exclus</strong>
+(<code>cardamom</code>, <code>fig</code>, <code>pandan</code>) ; 94 mois
+de janvier 2019 à octobre 2026, 5 marchés FR/US/JP/KR/AE et <strong>59
+784 observations</strong> sur <strong>636 séries concept-pays</strong>.
+Ces quantités proviennent des manifestes et bilans historiques du projet
+; <strong>elles ne sont pas recalculées depuis l’archive Git</strong>
+car le fichier maître GT150 et les exports bruts ne sont pas dans les
+pièces actuellement disponibles à la livraison.</p>
+<p><strong>Les trois partitions réelles historiques à récupérer depuis
+la machine du projet</strong> :</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th style="text-align: right;">Concepts</th>
+<th style="text-align: right;">Observations</th>
+<th>Labels</th>
+<th>Utilisation correcte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TRAIN_94_CONCEPTS_SANS_LABEL.csv</code></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">38 070</td>
+<td>Non</td>
+<td>Apprentissage non supervisé K-Means, diagnostic QA interne</td>
+</tr>
+<tr class="even">
+<td><code>TEST_23_CONCEPTS_SANS_LABEL.csv</code></td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">10 058</td>
+<td>Non</td>
+<td>Audit comportemental ; accuracy impossible sans annotation
+aveugle</td>
+</tr>
+<tr class="odd">
+<td><code>VALIDATION_30_CONCEPTS_LABELS_HISTORIQUES.csv</code></td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">11 656</td>
+<td>Labels historiques</td>
+<td>Accord 29/30 ; référence non indépendante de la conception
+initiale</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>147</strong></td>
+<td style="text-align: right;"><strong>59 784</strong></td>
+<td>—</td>
+<td>Ensembles disjoints par <code>topic_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les trois noms ci-dessus doivent se trouver sous
+<code>SILLAGE_M2_V4/data/GT150_V32_FIGE/02_SPLITS/</code>. Le script de
+collecte du pack vérifie les <strong>SHA-256 attendus</strong> : il faut
+comparer l’empreinte de tes vrais fichiers avec le manifeste provenant
+de <strong>ton</strong> dossier d’origine. Les empreintes de
+démonstration <code>demo_...</code> ne sont pas des références
+fiables.</p>
+<h3
+id="deux-ensembles-entièrement-différents-données-réelles-et-synthétiques">3.2
+Deux ensembles entièrement différents : données réelles et
+synthétiques</h3>
+<p><strong>Données réelles GT150</strong> : signaux de recherche
+observés, labels indépendants insuffisants. Certaines séries ont des
+indices faibles ou des mois à zéro, ce qui ne signifie pas
+automatiquement absence d’intérêt commercial.</p>
+<p><strong>Données synthétiques V1</strong> : <strong>600 concepts
+fictifs</strong> et <strong>240 828 observations visibles</strong>, avec
+<strong>30 744 observations supplémentaires de futur simulé</strong>.
+Séparation fixe :</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 30%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Sous-ensemble</th>
+<th style="text-align: right;">Concepts</th>
+<th>Classes selon générateur</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Développement</td>
+<td style="text-align: right;">400</td>
+<td>180 buzz, 180 tendances, 40 anciens <code>indetermine</code></td>
+<td>Sélection et optimisation pendant V4-V4.3</td>
+</tr>
+<tr class="even">
+<td>Réserve initiale</td>
+<td style="text-align: right;">200</td>
+<td>60 buzz, 60 tendances, 80 anciens <code>indetermine</code></td>
+<td>Test après gel : <strong>120 labels binaires utilisables</strong>,
+80 descriptifs</td>
+</tr>
+<tr class="odd">
+<td>Nouveaux cas d’émergence incertaine</td>
+<td style="text-align: right;">32</td>
+<td><code>indetermine</code> selon futurs alternatifs</td>
+<td>Entraînement du détecteur V4.3, <strong>pas</strong> réserve
+finale</td>
+</tr>
+</tbody>
+</table>
+<p>Ces 32 cas sont construits avec des historiques de 3/5/8/11 mois
+récents compatibles avec deux prolongements plausibles, un effondrement
+et une persistance. Leur label est <strong>synthétique</strong>, non une
+vérité métier. Les 40 anciens cas indéterminés de DEV et les 80 de la
+réserve ne doivent pas être recyclés tels quels comme vérités de future
+incertitude.</p>
+<h3 id="intégrité-et-non-fuite">3.3 Intégrité et non-fuite</h3>
+<ul>
+<li><strong>Zéro recouvrement de concepts</strong> entre TRAIN 94, TEST
+23 et historique 30.</li>
+<li>Pendant V4.3, K-Means est ajusté exclusivement sur <strong>TRAIN
+réel 94</strong> ; le détecteur d’incertitude est entraîné sur les cas
+synthétiques clairs DEV et sur les 32 scénarios d’émergence incertaine,
+<strong>avec séparation groupée par concept</strong> lors de la
+validation interne.</li>
+<li>Le seuil du détecteur a été choisi sur les mêmes prédictions OOF de
+développement : métrique interne, pas test indépendant.</li>
+<li>La réserve 200 a été ouverte <strong>après le gel du modèle et du
+code d’évaluation</strong>, sans <code>fit()</code> pendant le test
+final.</li>
+<li>Pour l’interface M3, aucune caractéristique calculée en octobre 2026
+ne peut entrer dans une simulation « as-of » en 2024 ou 2025.</li>
+</ul>
+<h3 id="pourquoi-ne-pas-mettre-les-exports-réels-sur-github-public">3.4
+Pourquoi ne pas mettre les exports réels sur GitHub public</h3>
+<p>Le dépôt de l’équipe est <strong>public</strong>. La provenance des
+recherches, URLs et termes doit rester traçable, mais la <strong>licence
+de republication des exports Google Trends</strong> et des fichiers
+originaux de l’équipe n’est pas établie dans les matériaux vérifiés. La
+release Git contient donc code, synthétique reproductible, analyses
+agrégées et figures <strong>sans les véritables partitions ni poids
+réels</strong>. L’outil <code>tools/collecter_artefacts_locaux.py</code>
+permet d’archiver ces derniers <strong>en privé</strong> après
+contrôle.</p>
+<h2 id="historique-explicite-pourquoi-v2-est-devenue-v4.3">4. Historique
+explicite : pourquoi V2 est devenue V4.3</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Version / expérience</th>
+<th>Question posée</th>
+<th>Méthode</th>
+<th>Résultats constatés / limites</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>V2, 29 aliments</strong></td>
+<td>Une signature rétrospective est-elle classifiable ?</td>
+<td>7 features, régression logistique, Leave-One-Topic-Out</td>
+<td><strong>27/29</strong>, F1 macro <strong>0,931</strong>, mais labels
+historiques non indépendants et <code>oud</code> exclu</td>
+<td>Garder comme première baseline supervisée</td>
+</tr>
+<tr class="even">
+<td><strong>V2, 30 provisoires (pistache)</strong></td>
+<td>Comparer des familles ML</td>
+<td>Logistic regression / Random Forest / XGBoost, 30 labels</td>
+<td>LR <strong>28/30</strong>, RF <strong>29/30</strong>, XGB
+<strong>27/30</strong> ; la pistache est <strong>provisoire</strong>,
+normalisation non homogène</td>
+<td>RF favori exploratoire, pas validation produit</td>
+</tr>
+<tr class="odd">
+<td><strong>V3 / V3.1</strong></td>
+<td>Utiliser GT150 non étiqueté sans entraîner sur de faux labels</td>
+<td>Features agrégées, clustering K-Means et score temporel pondéré</td>
+<td>Contrôle d’accord historique <strong>29/30</strong> selon les essais
+; pas d’accuracy réelle indépendante</td>
+<td>Définir politique non supervisée</td>
+</tr>
+<tr class="even">
+<td><strong>V3.2</strong></td>
+<td>Garantir indépendance de TRAIN/TEST/VALIDATION</td>
+<td>Split topic 94/23/30, copies et hash des sources</td>
+<td>Zéro topic partagé ; TEST 23 sans labels</td>
+<td>Figer les bases</td>
+</tr>
+<tr class="odd">
+<td><strong>V4 initiale</strong></td>
+<td>Rendre le pipeline rejouable</td>
+<td>Architecture vierge <code>M2V4</code>, artefacts et commandes
+<code>init/train/evaluate/predict</code></td>
+<td>K=5 initial : <strong>358/360</strong> clairs DEV synth, F1 élevé,
+mais qualité et incertitude à améliorer</td>
+<td>Tester les paramètres et refus</td>
+</tr>
+<tr class="even">
+<td><strong>Ablation K × historique</strong></td>
+<td>K=5 et 94 mois sont-ils nécessaires ?</td>
+<td>K=2..10 × fenêtres 24/36/48/60/94 mois : <strong>45 combinaisons
+DEV</strong></td>
+<td><strong>K=2/94 mois : 360/360</strong> sur clairs DEV, moins de
+revues que K=5 ; choix sur DEV</td>
+<td>Fixer K=2 comme candidat, non comme preuve définitive</td>
+</tr>
+<tr class="odd">
+<td><strong>V4.1</strong></td>
+<td>Détecter les observations douteuses</td>
+<td>ExtraTrees d’ambiguïté sur 400 DEV, seuil interne</td>
+<td>OOF anciens labels <code>indetermine</code> 38/40 (95 %), mais
+<strong>définitions discutables</strong> et fort décalage
+synthétique/réel</td>
+<td>Revoir la nature des ambiguïtés</td>
+</tr>
+<tr class="even">
+<td><strong>Audit de domaine</strong></td>
+<td>Le détecteur appris sur synthétique généralise-t-il aux GT réels
+?</td>
+<td>Comparaison distributions TRAIN réel / DEV synth</td>
+<td>Amplitude, activité, pics et zéros très différents ; nombreuses
+revues sur réels</td>
+<td>Produire variantes synthétiques atténuées <strong>DEV</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>V4.2</strong></td>
+<td>Réduire la différence statistique sans ouvrir le TEST pour
+optimiser</td>
+<td>Adaptation atténuée fondée sur TRAIN réel, CV groupée</td>
+<td>Rappel ambiguïtés selon ancienne définition <strong>64/73 = 87,67
+%</strong> ; revues 82/710 = 11,55 %</td>
+<td>Tester enrichissement ciblé</td>
+</tr>
+<tr class="even">
+<td><strong>V4.2 + 32 futurs jumeaux</strong></td>
+<td>Apprendre une incertitude temporelle véritablement motivée</td>
+<td>32 émergences avec futurs opposés, TRAIN détecteur</td>
+<td>Politique complète 65/73 (89,04 %), <strong>+1</strong> vs référence
+; détecteur seul légèrement moins bon</td>
+<td>Effet faible, ne pas accumuler des cas synthétiques au hasard</td>
+</tr>
+<tr class="odd">
+<td><strong>V4.3</strong></td>
+<td>Ne plus confondre signal faible, saisonnalité, divergence pays et
+incertitude</td>
+<td>K=2 réel conservé ; ExtraTrees, positives = 32 émergences, 40
+anciens indéterminés exclus du label ; QA contextualisée</td>
+<td>Développement : 32/32 détectés en OOF, faux revues <strong>64/710 =
+9,01 %</strong> ; TEST réel <strong>8/23 exploitables</strong></td>
+<td>Geler et évaluer sur la réserve</td>
+</tr>
+<tr class="even">
+<td><strong>Holdout final V4.3</strong></td>
+<td>Le candidat gelé respecte-t-il les objectifs hors optimisation
+?</td>
+<td>120 cas synthétiques clairs réservés, 80 diagnostics</td>
+<td><strong>115/120</strong>, F1 macro <strong>0,9583</strong>, rappel
+tendances <strong>0,9833</strong>, revues <strong>15,83 %</strong> ; 6e
+objectif non évaluable</td>
+<td><strong>GO intégration expérimentale, pas certification
+commerciale</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Avertissement sur les comparaisons</strong> : les tableaux
+V2, V4 DEV et V4.3 holdout utilisent <strong>des populations, labels et
+protocoles différents</strong>. Les lignes ci-dessus documentent une
+<strong>chronologie de décisions</strong>, pas une courbe d’amélioration
+directement comparable ni un benchmark unique.</p>
+<p><strong>Référence V2 originale conservée dans le dépôt GitHub de
+l’équipe :</strong> <code>sillage-ml/m2_classifier_v2/</code> sur la
+branche <code>docs/roua-data-provenance-2026-12-01</code>. Les documents
+<code>README_COMPARAISON_V2.md</code>,
+<code>docs/VALIDATION_ET_LIMITES.md</code>,
+<code>sillage_v2/train.py</code> et <code>sillage_v2/features.py</code>
+constituent la source de l’historique V2 ; ne pas effacer ce dossier
+existant lors du dépôt V4.3.</p>
+<figure>
+<img src="../figures/05_jalons_non_comparables.png"
+alt="Jalons non comparables" />
+<figcaption aria-hidden="true">Jalons non comparables</figcaption>
+</figure>
+<h2 id="architecture-technique-de-m2-v4.3">5. Architecture technique de
+M2 V4.3</h2>
+<p><strong>Entrée</strong> : <code>topic_id</code>,
+<code>country_iso2</code>, <code>period_start</code> au format mois,
+<code>value</code> indice 0–100, plus provenance (<code>source</code>,
+<code>source_url</code>, <code>query_original</code>,
+<code>normalization_scope_id</code> si disponibles).</p>
+<p><strong>Prétraitements</strong> : validation dates, suivi des
+zéros/manquants, retrait des agrégats WORLD et des séries non
+admissibles, extraction par pays puis agrégation par concept. Le système
+vérifie notamment un historique exploitable et la cohérence du
+scope.</p>
+<p><strong>Classificateur binaire</strong> : <code>StandardScaler</code>
++ <code>KMeans(n_clusters=2, n_init=20, random_state=42)</code> sur
+<strong>94 concepts TRAIN réels</strong> et 11 caractéristiques. La
+classification <em>buzz/tendance</em> repose sur une orientation
+temporelle heuristique qui mélange <strong>80 % score individuel et 20 %
+contexte du cluster</strong>, au seuil <strong>0,50</strong> pour
+l’orientation. K-Means n’« apprend » pas des labels de vérité métier
+pendant son ajustement.</p>
+<p><strong>Détecteur d’incertitude</strong> :
+<code>ExtraTreesClassifier(n_estimators=240, max_depth=8, min_samples_leaf=3, class_weight='balanced', random_state=42)</code>
+sur des indicateurs de comportement/qualité, positives = émergences
+synthétiques à futurs alternatifs. Le seuil final V4.3 est
+<strong>0,125</strong>, <strong>optimisé en développement OOF</strong>.
+La valeur de risque n’est <strong>pas une probabilité calibrée sur le
+monde réel</strong>.</p>
+<p><strong>Politique de décision</strong> : séparer les sorties
+<code>CLASSIFICATION_EXPLOITABLE_SOUS_RESERVE_VALIDATION_METIER</code>,
+<code>REVUE_AMBIGUITE</code>, <code>REVUE_MODELE</code>,
+<code>REVUE_QUALITE</code> et <code>ABSTENTION_QUALITE</code>. Les
+signaux faibles peuvent déclencher une revue ou une abstention selon des
+conditions de qualité observables. Une saisonnalité légitime ou des
+différences de marchés <strong>ne sont pas automatiquement des motifs de
+refus</strong>.</p>
+<p><strong>Contexte</strong> : attributs
+<code>context_saisonnier</code>, <code>context_pays_divergents</code>,
+profils et motifs QA sont des <strong>indices descriptifs</strong>, pas
+des vérités de classe ni des labels de risque futur. Les données doivent
+être consultables depuis Product et RAG.</p>
+<h2 id="les-caractéristiques-et-règles-qa">6. Les caractéristiques et
+règles QA</h2>
+<h3 id="les-11-caractéristiques-de-décision">6.1 Les 11 caractéristiques
+de décision</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Caractéristique</th>
+<th>Idée mesurée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>med_peak_concentration</code></td>
+<td>Part de l’activité concentrée autour des principaux pics</td>
+</tr>
+<tr class="even">
+<td><code>med_recent_to_peak</code></td>
+<td>Niveau récent / maximum historique</td>
+</tr>
+<tr class="odd">
+<td><code>med_active_fraction</code></td>
+<td>Part des mois considérés actifs</td>
+</tr>
+<tr class="even">
+<td><code>med_longest_active_run</code></td>
+<td>Longueur relative de la plus longue séquence active</td>
+</tr>
+<tr class="odd">
+<td><code>med_end_vs_start</code></td>
+<td>Évolution de la fin de période par rapport au début</td>
+</tr>
+<tr class="even">
+<td><code>med_stability</code></td>
+<td>Stabilité relative du signal</td>
+</tr>
+<tr class="odd">
+<td><code>med_recent_vs_history</code></td>
+<td>Force récente comparée au niveau historique élevé</td>
+</tr>
+<tr class="even">
+<td><code>med_recent_3_vs_12</code></td>
+<td>Différence des derniers 3 mois et 12 mois</td>
+</tr>
+<tr class="odd">
+<td><code>med_early_to_late</code></td>
+<td>Contraste périodes anciennes / récentes</td>
+</tr>
+<tr class="even">
+<td><code>med_peak_age_fraction</code></td>
+<td>Ancienneté du pic dans la fenêtre</td>
+</tr>
+<tr class="odd">
+<td><code>med_recent_volatility</code></td>
+<td>Variabilité récente</td>
+</tr>
+</tbody>
+</table>
+<p>Les 11 colonnes sont utilisées pour l’analyse de structure K=2 ; les
+poids du score individuel proviennent du code
+<code>SILLAGE_M2_V4/src/m2_model.py</code>. <strong>Ne pas présenter la
+sortie comme une probabilité</strong>.</p>
+<h3 id="descripteurs-complémentaires-dincertitude">6.2 Descripteurs
+complémentaires d’incertitude</h3>
+<p>Le détecteur utilise 18 indicateurs : pays présents, zéros
+globaux/récents, amplitude et maximum médians, activité, corrélation à
+lag 12 après détrend, part de saisonnalité, variations récentes et
+annuelles, directions ascendantes/descendantes selon les marchés,
+dispersion géographique, récent/pic et volatilité récente. Liste
+exécutable de référence : <code>AMBIGUITY_FEATURES</code> dans
+<code>v41/run_v41.py</code>.</p>
+<h3 id="règles-qa-candidates-de-v4.3">6.3 Règles QA candidates de
+V4.3</h3>
+<p>Le code <code>qa_v43()</code> met en <strong>abstention</strong>
+notamment moins de 2 pays admissibles, ou un signal presque entièrement
+nul associé à un pic faible, ou une étendue presque nulle avec pic
+faible. Il prévoit une <strong>revue qualité</strong> lorsque moins de 3
+pays sont disponibles ou que plusieurs marqueurs de très faible
+amplitude sont réunis. Ces <strong>seuils sont des candidats techniques
+à vérifier</strong> et peuvent sous-couvrir des niches réelles à faible
+volume de recherches ; les changer après le holdout impose une nouvelle
+version et un nouveau test indépendant.</p>
+<p>En particulier, un indice faible et un zéro Google Trends ne sont
+<strong>pas une mesure de volume de ventes nul</strong>. Les marchés
+émergents et les requêtes locales nécessitent une expertise sur les
+mots-clés et la comparabilité des exports.</p>
+<h2 id="pourquoi-chaque-test-a-été-réalisé">7. Pourquoi chaque test a
+été réalisé</h2>
+<ol type="1">
+<li><strong>Tests d’intégrité et de chemins</strong> : vérifier les
+colonnes, l’existence des fichiers, le non-écrasement et la conformité
+aux manifestes SHA-256 ; éviter des succès factices sur des exemples de
+fumée.</li>
+<li><strong>Split par topic</strong> : empêcher qu’un même concept
+fournisse à la fois un historique en apprentissage et une étiquette en
+test, même dans des pays ou mois distincts.</li>
+<li><strong>V2 Leave-One-Topic-Out</strong> : démontrer une première
+séparabilité sur ~30 cas tout en évitant les fuites triviales ;
+limitation : labels provisoires et sélections historiques.</li>
+<li><strong>V4 DEV 400 scénarios</strong> : éprouver des formes
+temporelles lisibles et des cas difficiles pour détecter les
+défaillances avant une réserve finale.</li>
+<li><strong>Ablation K × historique</strong> : savoir si les choix
+K=5/94 mois étaient justifiés ; K=2/94 mois a mieux répondu aux
+objectifs sur DEV, <strong>pas</strong> à partir de TEST réel.</li>
+<li><strong>Perturbations et contrôle QA</strong> : simuler faibles
+intensités, zéros et changements de pays et regarder si les conclusions
+restent stables. Cela évalue la <strong>robustesse interne</strong>, pas
+l’exactitude métier.</li>
+<li><strong>CV groupée OOF</strong> : apprendre et mesurer le détecteur
+sans envoyer des variantes d’un même concept des deux côtés d’un fold.
+<strong>Le seuil choisi sur OOF rend les performances DEV
+optimistes</strong>.</li>
+<li><strong>Audit du décalage réel/synthétique</strong> : repérer
+pourquoi un détecteur bon sur les données générées refusait de nombreux
+cas Google Trends réels.</li>
+<li><strong>32 futurs alternatifs</strong> : remplacer de fausses
+définitions d’ambiguïté par des historiques pour lesquels deux futurs
+plausibles restent indiscernables à date fixe. Cette approximation
+demande encore validation métier.</li>
+<li><strong>Audit réel 23 + historique 30</strong> : lire les statuts
+opérationnels sur des concepts du périmètre ; ne pas calculer d’accuracy
+fictive sur 23 sans labels, ne pas traiter l’accord historique 29/30
+comme une validation aveugle.</li>
+<li><strong>Gel du modèle + ouverture unique de réserve</strong> :
+empêcher de choisir le modèle après observation du score final ; publier
+tous les échecs et limites.</li>
+<li><strong>Validation synthétique 120 + diagnostic 80</strong> :
+mesurer une vraie matrice binaire hors optimisation sur les cas
+clairement étiquetés ; exclure les 80 labels ambigus dépassés du calcul
+du rappel d’incertitude.</li>
+</ol>
+<h2 id="résultats-finaux-détaillés">8. Résultats finaux détaillés</h2>
+<h3 id="matrice-de-confusion-et-métriques-par-classe">8.1 Matrice de
+confusion et métriques par classe</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Classe réelle selon générateur</th>
+<th style="text-align: right;">Prédit buzz</th>
+<th style="text-align: right;">Prédit tendance</th>
+<th style="text-align: right;">Rappel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Buzz (60)</td>
+<td style="text-align: right;"><strong>56</strong></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">56/60 = <strong>93,33 %</strong></td>
+</tr>
+<tr class="even">
+<td>Tendance (60)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>59</strong></td>
+<td style="text-align: right;">59/60 = <strong>98,33 %</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Classe</th>
+<th style="text-align: right;">Précision</th>
+<th style="text-align: right;">Rappel</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Buzz</td>
+<td style="text-align: right;">0,982456</td>
+<td style="text-align: right;">0,933333</td>
+<td style="text-align: right;">0,957265</td>
+</tr>
+<tr class="even">
+<td>Tendance</td>
+<td style="text-align: right;">0,936508</td>
+<td style="text-align: right;">0,983333</td>
+<td style="text-align: right;">0,959350</td>
+</tr>
+<tr class="odd">
+<td><strong>F1 macro</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>0,958307</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Source de calcul :
+<code>resultats/final_200/rapport_FINAL_SYNTH_V43.json</code> et
+<code>metriques_par_classe.csv</code>. Ordre : lignes = référence,
+colonnes = prédiction, <strong>buzz puis tendance</strong>.</p>
+<figure>
+<img src="../figures/02_accuracy_par_famille.png"
+alt="Performance par famille" />
+<figcaption aria-hidden="true">Performance par famille</figcaption>
+</figure>
+<h3 id="taux-de-revue-sélectivité-et-couverture">8.2 Taux de revue,
+sélectivité et couverture</h3>
+<p>Sur les <strong>120 cas synthétiques clairement étiquetés</strong>,
+19 retenus, 101 exploitables, avec <strong>une erreur laissée
+passer</strong>, donc 100/101 corrects parmi les exploitables. Il faut
+toujours rapporter <strong>accuracy + couverture</strong> ; afficher
+seulement 99,01 % parmi les exploitables sans dire que 19/120 ont été
+retenus induirait en erreur.</p>
+<figure>
+<img src="../figures/03_couverture_reserve_120.png"
+alt="Couverture sélective" />
+<figcaption aria-hidden="true">Couverture sélective</figcaption>
+</figure>
+<p>Sur <strong>les 23 concepts TEST réels sans labels</strong>, 8
+exploitables, 8 revues d’ambiguïté, 4 revues qualité, 2 abstentions, 1
+revue modèle ; <strong>8/23 = 34,78 % de couverture des
+décisions</strong>, et <strong>aucune accuracy mesurable</strong>.</p>
+<figure>
+<img src="../figures/04_statuts_test_reel_23.png"
+alt="Statuts sur les 23 TEST réels" />
+<figcaption aria-hidden="true">Statuts sur les 23 TEST
+réels</figcaption>
+</figure>
+<p>Sur <strong>TRAIN réel 94</strong>, diagnostique V4.3 : 27
+exploitables, 36 revues d’ambiguïté, 16 revues qualité et 15
+abstentions. Il s’agit du <strong>TRAIN</strong>, pas d’une validation
+d’exactitude indépendante. Cela rappelle que la couverture de 84,17 %
+sur synthétique est bien supérieure à la couverture réellement observée
+sur GT150 : <strong>le décalage de domaine reste un risque
+majeur</strong>.</p>
+<h3 id="résultats-par-scénario-de-génération">8.3 Résultats par scénario
+de génération</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Famille</th>
+<th style="text-align: right;">Corrects</th>
+<th style="text-align: right;">Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>buzz_pic_chute</code></td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">100 %</td>
+</tr>
+<tr class="even">
+<td><code>buzz_rebonds_declin</code></td>
+<td style="text-align: right;"><strong>16/20</strong></td>
+<td style="text-align: right;"><strong>80 %</strong></td>
+</tr>
+<tr class="odd">
+<td><code>buzz_repli_lent</code></td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">100 %</td>
+</tr>
+<tr class="even">
+<td><code>tendance_pic_socle</code></td>
+<td style="text-align: right;"><strong>19/20</strong></td>
+<td style="text-align: right;">95 %</td>
+</tr>
+<tr class="odd">
+<td><code>tendance_plateau</code></td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">100 %</td>
+</tr>
+<tr class="even">
+<td><code>tendance_progressive</code></td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">100 %</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Principal mode de défaillance</strong> : les buzz à rebonds
+successifs suivis d’un déclin sont assimilés à des tendances durables.
+Le cas durable avec pic puis socle constitue un autre point de
+vigilance.</p>
+<h3 id="anciens-indetermine-80-diagnostics-sans-verdict-binaire">8.4
+Anciens <code>indetermine</code> : 80 diagnostics sans verdict
+binaire</h3>
+<p>Ce sous-ensemble décrit <strong>27 divergences
+géographiques</strong>, <strong>26 signaux saisonniers</strong>,
+<strong>27 signaux faibles</strong>. Le modèle autorise 54 sorties, en
+place 18 en revue qualité, 6 en abstention et 2 en revue ambiguïté. Ce
+sont <strong>des comportements observés</strong> ; il serait injustifié
+de calculer un rappel « vrais indéterminés » à partir de ces labels.</p>
+<h3 id="précaution-sur-le-test-réservé-déjà-consommé">8.5 Précaution sur
+le test réservé déjà consommé</h3>
+<p>Les tests finaux ne doivent pas être réutilisés pour régler un seuil
+ou choisir de nouvelles features et être ensuite présentés comme une
+nouvelle confirmation indépendante. Toute V4.4 issue de ces observations
+nécessite <strong>une nouvelle réserve indépendante</strong>, idéalement
+réelle, horodatée et annotée à l’aveugle.</p>
+<h2 id="analyse-et-visualisation-des-cinq-erreurs">9. Analyse et
+visualisation des cinq erreurs</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Vrai générateur</th>
+<th>Prédit M2</th>
+<th>Famille</th>
+<th>Gate</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>syn_m2v4_000259</code></td>
+<td>buzz</td>
+<td>tendance</td>
+<td>rebonds/déclin</td>
+<td><code>REVUE_MODELE</code></td>
+<td>Erreur bloquée</td>
+</tr>
+<tr class="even">
+<td><code>syn_m2v4_000320</code></td>
+<td>tendance</td>
+<td>buzz</td>
+<td>pic/socle durable</td>
+<td><code>REVUE_MODELE</code></td>
+<td>Erreur bloquée</td>
+</tr>
+<tr class="odd">
+<td><code>syn_m2v4_000387</code></td>
+<td>buzz</td>
+<td>tendance</td>
+<td>rebonds/déclin</td>
+<td><code>REVUE_QUALITE</code></td>
+<td>Erreur bloquée</td>
+</tr>
+<tr class="even">
+<td><code>syn_m2v4_000420</code></td>
+<td>buzz</td>
+<td>tendance</td>
+<td>rebonds/déclin</td>
+<td><code>REVUE_QUALITE</code></td>
+<td>Erreur bloquée</td>
+</tr>
+<tr class="odd">
+<td><code>syn_m2v4_000546</code></td>
+<td>buzz</td>
+<td>tendance</td>
+<td>rebonds/déclin</td>
+<td><strong><code>CLASSIFICATION_EXPLOITABLE_SOUS_RESERVE_VALIDATION_METIER</code></strong></td>
+<td><strong>Erreur non bloquée</strong></td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="../figures/06_courbes_5_erreurs.png"
+alt="Cinq trajectoires d’erreur" />
+<figcaption aria-hidden="true">Cinq trajectoires d’erreur</figcaption>
+</figure>
+<p>Les courbes détaillées par marché sont jointes dans
+<code>figures/courbe_erreur_*.png</code>. Les signaux sont
+<strong>entièrement synthétiques</strong> ; la figure présente les
+séries pays et parfois une médiane descriptive, <strong>pas une
+agrégation de volumes réels</strong>.</p>
+<p><strong>Hypothèse d’erreur</strong> : la persistance apparente des
+rebonds perturbe les indicateurs récents/long terme. Cela doit être
+<strong>testé</strong> avec de nouvelles données, pas corrigé par une
+règle bricolée uniquement à partir des 4 exemples du holdout. M3 pourra
+utilement comparer plusieurs horizons et scénarios, sans se prétendre
+capable de déduire le futur certain d’un historique ambigu.</p>
+<h2 id="limites-scientifiques-statistiques-et-produit">10. Limites
+scientifiques, statistiques et produit</h2>
+<h3 id="labels-et-décalage-de-domaine">10.1 Labels et décalage de
+domaine</h3>
+<ul>
+<li><strong>Vérité terrain insuffisante</strong> : 23 vrais concepts
+TEST sans annotation métier indépendante ; 30 labels historiques
+influencés par les choix de features et les itérations.</li>
+<li><strong>Générateur ≠ monde réel</strong> : des formes synthétiques
+simples peuvent être plus faciles que les parcours d’ingrédients réels,
+qui comportent effets de mode, traductions, disponibilité, mentions
+saisonnières et changements de moteurs.</li>
+<li><strong>Coverage gap</strong> : V4.3 accepte 8/23 sur vrais TEST
+contre 101/120 sur synthétique clair ; ne pas masquer cette
+disparité.</li>
+<li><strong>Absence de vraie validation de future uncertainty</strong> :
+32 positifs de même mécanisme en CV groupée, aucun holdout de familles
+véritablement inédites et fiables.</li>
+</ul>
+<h3 id="google-trends-et-fuite-temporelle">10.2 Google Trends et fuite
+temporelle</h3>
+<ul>
+<li>Google Trends renormalise les séries
+<strong>rétrospectivement</strong> sur les fenêtres utilisées ; les
+indices 0–100 de plusieurs requêtes/séries ne sont pas équivalents à des
+volumes absolus.</li>
+<li>Une évaluation « historique 2024 » avec exports récupérés en 2026
+risque une information issue de la normalisation future ; recréer autant
+que possible des snapshots <strong>collectés et archivés à la date
+t</strong>.</li>
+<li>M2 ne peut pas fournir à M3 des caractéristiques « 2019–2026 » pour
+prétendre prédire depuis 2024. Tout <code>as_of_month</code> doit être
+respecté de bout en bout.</li>
+</ul>
+<h3 id="techniques-et-gouvernance">10.3 Techniques et gouvernance</h3>
+<ul>
+<li>Un score non calibré n’est pas une probabilité métier.</li>
+<li>Les règles de qualité QA sont candidates ; contrôler faux refus /
+signaux de niche.</li>
+<li>Un classificateur global peut masquer une tendance locale forte ; M4
+doit gérer cette échelle, ou M2 évoluer vers un objectif défini par
+marché.</li>
+<li>Les lignes pays × mois n’augmentent pas artificiellement la taille
+d’un test indépendant : le véritable N est le nombre de concepts.</li>
+<li>Les poids <code>joblib</code> ont des dépendances Python et
+scikit-learn, les recharger uniquement depuis une source de confiance ;
+archiver les versions exactes de packages et hashes.</li>
+<li>La release Git seule <strong>ne suffit pas</strong> à un
+réentraînement réellement identique sans les partitions GT150 locales et
+le modèle final déjà entraîné pour la reproduction bit à bit ; le pack
+public est exécutable avec des données autorisées fournies par
+l’équipe.</li>
+</ul>
+<h2 id="reproductibilité-et-réentraînement-procédure-complète">11.
+Reproductibilité et réentraînement — procédure complète</h2>
+<h3 id="préparer-lenvironnement-git-bash-windows">11.1 Préparer
+l’environnement (Git Bash, Windows)</h3>
+<p>Extraire la release Git dans un <strong>nouveau dossier</strong> du
+dépôt, ne pas écraser le répertoire historique
+<code>~/Projects/Givaudan/SILLAGE_M2_V4</code>. Depuis le répertoire
+racine de la nouvelle release :</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/Projects/Givaudan/sillage-ml/m2_final_v43</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> <span class="at">-m</span> pip install <span class="at">-r</span> SILLAGE_M2_V4/requirements.txt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/tests/test_smoke.py</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/v43/tests/test_v43_sanity.py</span></code></pre></div>
+<p>Les tests de fumée utilisent des valeurs fictives, ne constituent ni
+un entraînement réel ni une validation métier.</p>
+<h3
+id="copier-les-données-réellement-requises-depuis-ton-ancienne-installation">11.2
+Copier les données réellement requises depuis ton ancienne
+installation</h3>
+<p>Si les fichiers existent déjà dans
+<code>~/Projects/Givaudan/SILLAGE_M2_V4/</code> :</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/Projects/Givaudan/sillage-ml/m2_final_v43</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> tools/collecter_artefacts_locaux.py inspect <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--source</span> ~/Projects/Givaudan/SILLAGE_M2_V4</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> tools/collecter_artefacts_locaux.py copy <span class="dt">\</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--source</span> ~/Projects/Givaudan/SILLAGE_M2_V4 <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--destination</span> SILLAGE_M2_V4</span></code></pre></div>
+<p><code>inspect</code> doit contrôler <strong>les identifiants
+réels</strong> et les SHA depuis les manifestes d’origine.
+<code>copy</code> copie uniquement les éléments de données et de
+provenance autorisés : il refuse les fichiers <code>demo_...</code>,
+n’efface rien et <strong>n’écrase aucun fichier</strong>. La copie du
+<code>modele_v43.joblib</code> est archivée sous
+<code>PRIVE_MODELE_V43/</code> dans la nouvelle release et est bloquée
+si son SHA ne correspond pas à <code>533233...</code>. <strong>Ne pas
+committer ce répertoire privé</strong>.</p>
+<p><strong>Les archives synthétiques</strong> sont fournies séparément ;
+les extraire avec leurs chemins dans
+<code>SILLAGE_M2_V4/validation_synthetique/jeu_synthetique_600_v1/</code>.
+La réserve a déjà été ouverte, aussi son rôle n’est plus d’être un
+nouveau test vierge.</p>
+<h3 id="regénérer-les-32-ambiguïtés-depuis-les-véritables-94-train">11.3
+Regénérer les 32 ambiguïtés depuis les véritables 94 TRAIN</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/v42/augmentation_indetermine/run_augmentation.py <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  prepare <span class="at">--dataset-id</span> train_ambig_futur_replay_001</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/v42/augmentation_indetermine/tests/test_aug_data.py</span></code></pre></div>
+<p>Ceci produit une <strong>nouvelle</strong> copie des cas d’émergence
+à destination de TRAIN détecteur. Les fichiers de la machine historique
+restent intacts. <strong>Rejouer les données ne garantit pas une
+empreinte de modèle identique</strong> sans même environnement
+binaire.</p>
+<h3 id="réentraîner-v4.3-depuis-zéro-nouveau-run-id">11.4 Réentraîner
+V4.3 depuis zéro (nouveau <code>run-id</code>)</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/v43/run_v43.py develop <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dataset-id</span> train_ambig_futur_replay_001 <span class="at">--run-id</span> v43_retrain_001</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> SILLAGE_M2_V4/v43/run_v43.py audit-real <span class="at">--run-id</span> v43_retrain_001</span></code></pre></div>
+<p><strong>Attention importante</strong> : ne <strong>pas relancer
+<code>evaluate</code> sur la réserve 200</strong> en présentant ce
+réentraînement comme une nouvelle validation indépendante, puisqu’elle a
+déjà été utilisée pour juger V4.3. On peut uniquement refaire ce test
+pour la <strong>réplication technique</strong>, avec une étiquette
+explicite « replay / holdout consommé ».</p>
+<h3 id="utiliser-le-modèle-final-original-sans-le-réentraîner">11.5
+Utiliser le modèle final ORIGINAL sans le réentraîner</h3>
+<p>L’archive publique ne contient pas les poids de l’entraînement
+historique. Le propriétaire du projet doit récupérer depuis sa machine
+:</p>
+<p><code>SILLAGE_M2_V4/v43/runs/v43_dev_001/01_models/modele_v43.joblib</code></p>
+<p>Le SHA-256 attendu à la date du rapport :</p>
+<p><code>5332338396a67789fabc31125d547060b19f403976eb40aae96f277f85653f04</code></p>
+<p>Si le fichier est absent, <strong>il est impossible d’assurer que
+l’on publie le modèle exact évalué</strong> ; un nouveau modèle entraîné
+avec le même code est un nouveau modèle, même si les métriques sont
+proches.</p>
+<h3 id="emplacements-et-commandes-de-base">11.6 Emplacements et
+commandes de base</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Objet</th>
+<th>Référence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source code V4.3</td>
+<td><code>SILLAGE_M2_V4/v43/run_v43.py</code></td>
+</tr>
+<tr class="even">
+<td>Source code V4.2 enrichissement</td>
+<td><code>SILLAGE_M2_V4/v42/augmentation_indetermine/run_augmentation.py</code></td>
+</tr>
+<tr class="odd">
+<td>Source code V4.2</td>
+<td><code>SILLAGE_M2_V4/v42/run_v42.py</code></td>
+</tr>
+<tr class="even">
+<td>Source code V4.1</td>
+<td><code>SILLAGE_M2_V4/v41/run_v41.py</code></td>
+</tr>
+<tr class="odd">
+<td>Modèle K-Means V4</td>
+<td><code>SILLAGE_M2_V4/src/m2_model.py</code></td>
+</tr>
+<tr class="even">
+<td>Générateur synthétique</td>
+<td><code>SILLAGE_M2_V4/validation_synthetique/generator/generer_base_synthetique.py</code></td>
+</tr>
+<tr class="odd">
+<td>Test final gelé</td>
+<td><code>SILLAGE_M2_V4/v43/evaluation_finale/test_final_v43.py</code></td>
+</tr>
+<tr class="even">
+<td>Contrat produit</td>
+<td><code>SILLAGE_M2_V4/v43/CONTRAT_FASTAPI_M3_RAG.json</code></td>
+</tr>
+<tr class="odd">
+<td>Rapports finaux CSV/JSON</td>
+<td><code>resultats/final_200/</code></td>
+</tr>
+<tr class="even">
+<td>Figure matrices et courbes</td>
+<td><code>figures/</code></td>
+</tr>
+<tr class="odd">
+<td>Rapports archives V2</td>
+<td>dépôt Git existant <code>sillage-ml/m2_classifier_v2/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="intégration-m2-m3-fastapi-et-rag">12. Intégration M2 → M3,
+FastAPI et RAG</h2>
+<p><strong>Contrat minimal de sortie</strong> :</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;topic_id&quot;</span><span class="fu">:</span> <span class="st">&quot;exemple_topic&quot;</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;as_of_month&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10&quot;</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;scope_classification&quot;</span><span class="fu">:</span> <span class="st">&quot;global_topic&quot;</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;classification&quot;</span><span class="fu">:</span> <span class="st">&quot;tendance&quot;</span><span class="fu">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;score_orientation_non_calibre&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">62</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;qa_signal&quot;</span><span class="fu">:</span> <span class="st">&quot;SIGNAL_ANALYSABLE&quot;</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;operational_gate&quot;</span><span class="fu">:</span> <span class="st">&quot;CLASSIFICATION_EXPLOITABLE_SOUS_RESERVE_VALIDATION_METIER&quot;</span><span class="fu">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;profil_temporel&quot;</span><span class="fu">:</span> <span class="st">&quot;profil_observe&quot;</span><span class="fu">,</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;context_saisonnier&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;context_pays_divergents&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;m2_version&quot;</span><span class="fu">:</span> <span class="st">&quot;SILLAGE_M2_V43_K2_94M_FUTURE_UNCERTAINTY&quot;</span><span class="fu">,</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;model_sha256&quot;</span><span class="fu">:</span> <span class="st">&quot;recupere_du_manifest_local&quot;</span><span class="fu">,</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;data_provenance&quot;</span><span class="fu">:</span> <span class="st">&quot;source_et_normalization_scope_a_renseigner&quot;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><strong>Ce JSON est illustratif, non une réponse réellement
+calculée.</strong> Le contrat exécutable exact est dans
+<code>SILLAGE_M2_V4/v43/CONTRAT_FASTAPI_M3_RAG.json</code>, et ses
+champs doivent être vérifiés avant intégration.</p>
+<p>Règles de Product : afficher explicitement <strong>revue</strong> ou
+<strong>abstention</strong> ; ne pas dessiner une étiquette certaine si
+<code>operational_gate</code> ne l’autorise pas ; exposer la date des
+données, l’origine des séries, les marchés couverts et les motifs de
+contrôle qualité. Un statut « exploitable sous réserve » ne doit jamais
+être vendu comme une recommandation commerciale prouvée.</p>
+<p>Règles pour <strong>M3 CNN 1D / fenêtres glissantes</strong> :</p>
+<ol type="1">
+<li>Définir dates d’arrêt <code>as_of_month</code> et horizons +3/+6/+12
+mois avant tout entraînement.</li>
+<li>Recalculer les 11 features M2 et tous les diagnostics avec les
+données strictement disponibles jusqu’à cette date.</li>
+<li>Respecter les groupes <code>topic_id</code>, et si nécessaire des
+splits temporels et marchés séparés ; ne pas mélanger le même sujet aux
+mêmes dates entre TRAIN/TEST.</li>
+<li>Comparer <strong>baseline naïve</strong>, <strong>CNN M3
+seul</strong>, et <strong>CNN M3 + sorties as-of M2</strong>. Faire
+aussi une ablation des statuts QA et du contexte géographique.</li>
+<li>Mesurer MAE/sMAPE/MASE ou une autre métrique pertinente à la cible,
+courbes par horizon et <strong>durée de persistance réellement
+observée</strong> ; calibrer les intervalles si le produit veut afficher
+une incertitude.</li>
+<li>Définir précisément ce que « survivre » signifie : seuil de
+maintien, horizon fixé, pays et type de signal. Ne jamais traduire
+directement l’indice de recherche en chiffre d’affaires.</li>
+<li>Porter le statut d’abstention et les sources jusqu’à FastAPI/RAG ;
+une prédiction CNN ne fait pas disparaître l’incertitude sur les
+observations initiales.</li>
+</ol>
+<p>Règles <strong>RAG</strong> : distinguer « observé » / « classifié »
+/ « prédit », citer période/source/version, ne pas générer une
+justification causale non observée, et conserver les contre-exemples et
+les révisions d’état.</p>
+<h2 id="feuille-de-route-pour-corriger-les-limites-restantes">13.
+Feuille de route pour corriger les limites restantes</h2>
+<p><strong>P0 — Avant tout discours de validation commerciale
+:</strong></p>
+<ul>
+<li>Établir une définition datée, auditable et acceptée métier de
+<strong>buzz</strong> et de <strong>tendance durable</strong>, y compris
+la différence entre simple récurrence saisonnière et intérêt
+soutenu.</li>
+<li>Faire <strong>annoter à l’aveugle les 23 TEST réels</strong>,
+idéalement à 2 annotateurs et arbitrage, sans communiquer les sorties de
+M2 et sans utiliser des labels influencés par nos anciennes
+expérimentations.</li>
+<li>Mesurer exactitude, matrice réelle, rappel/erreurs par pays et taux
+de couverture, avec intervalles d’incertitude.</li>
+<li>Collecter des snapshots Google Trends successifs horodatés pour
+évaluer la fuite due à la normalisation rétrospective.</li>
+<li>Ajouter un holdout de <strong>véritables incertitudes
+futures</strong>, avec familles de mécanismes et scénarios de génération
+différents des 32 exemples de TRAIN ; protocoles de plausibilité métier
+pré-définis.</li>
+</ul>
+<p><strong>P1 — Amélioration technique V4.4 (nouvelle version + nouveau
+holdout) :</strong></p>
+<ul>
+<li>Étudier les <strong>buzz à rebonds puis déclin</strong> sur un
+<em>nouveau</em> jeu, sans ajuster directement sur les quatre échecs de
+la réserve consommée.</li>
+<li>Tester explicitement les fenêtres temporelles, la détection des
+ruptures, la persistance à +3/+6/+12 et la comparaison à un modèle de
+survie/transition ; éviter de donner à M2 une tâche qui appartient à
+M3.</li>
+<li>Réviser les règles QA avec une vérité terrain sur <strong>signaux
+faibles mais interprétables</strong> : quantifier les faux refus et ne
+pas optimiser uniquement la couverture.</li>
+<li>Étendre la décision locale avec M4 si l’objectif devient « tendance
+durable par pays ».</li>
+<li>Tester l’effet de variations de requêtes multilingues, paramètres
+d’export et bruit d’échantillonnage Google Trends.</li>
+</ul>
+<p><strong>P2 — Produit commercial de bout en bout :</strong></p>
+<ul>
+<li>Tests d’ablation M3 avec/sans M2, evaluation prospective et
+monitoring post-déploiement.</li>
+<li>Définir SLA, versionnage, registre de modèle, contrats API, preuve
+de provenance, audit des performances par marché et alerting
+dérive.</li>
+<li>Évaluer qualitativement l’utilité des décisions avec des
+utilisateurs métier et non seulement leur score numérique.</li>
+<li>Déterminer les droits de traitement, conservation et redistribution
+des données externes.</li>
+</ul>
+<h2 id="livrable-git-ce-qui-est-public-ce-qui-reste-privé">14. Livrable
+Git : ce qui est public, ce qui reste privé</h2>
+<h3 id="publier">14.1 Publier</h3>
+<p>Dans un <strong>nouveau sous-dossier</strong>
+(<code>sillage-ml/m2_final_v43/</code>) :</p>
+<ul>
+<li>Toutes les sources Python nécessaires aux versions V4 et V4.3, ainsi
+que l’historique expérimental V3.x.</li>
+<li>Scripts de vérification, générateur synthétique, tests de fumée,
+politique QA, contrat M3/FastAPI/RAG.</li>
+<li>Ce dossier technique, la model card, matrices et courbes, résumé des
+expériences.</li>
+<li>Résultats CSV/JSON issus de <strong>données synthétiques</strong>,
+manifestes/empreintes et références aux rapports privés sans révéler des
+exports soumis à des droits incertains.</li>
+</ul>
+<h3 id="ne-pas-pousser-sans-vérification-juridique-et-métier">14.2 Ne
+pas pousser sans vérification juridique et métier</h3>
+<ul>
+<li>Exports bruts ou partitions Google Trends issus de sources
+externes.</li>
+<li>Fichiers confidentiels fournis par des partenaires et recherches non
+autorisées à redistribution.</li>
+<li>Poids <code>joblib</code> entraînés et dossiers locaux
+<code>runs/</code> sans validation sécurité/propriété des
+artefacts.</li>
+<li>Les 3 partitions de <strong>démonstration</strong>
+(<code>demo_...</code>) qui avaient été créées pour des smoke tests :
+elles ne sont PAS des données GT150.</li>
+</ul>
+<h3 id="contrôles-de-publication">14.3 Contrôles de publication</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/Projects/Givaudan/sillage-ml/m2_final_v43</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-3.12</span> tools/verifier_release.py</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add sillage-ml/m2_final_v43</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--cached</span> <span class="at">--stat</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># contrôler les fichiers AVANT de committer</span></span></code></pre></div>
+<p>Les commandes <code>git add</code> et <code>git commit</code> doivent
+être lancées <strong>depuis la racine du dépôt</strong> appropriée. Les
+anciennes branches et fichiers ne doivent pas être écrasés.</p>
+<h2 id="glossaire-et-traçabilité">15. Glossaire et traçabilité</h2>
+<ul>
+<li><strong>OOF</strong> : prédictions hors fold ; utilisées ici pour
+choisir des paramètres en développement, donc <strong>non finales
+indépendantes</strong>.</li>
+<li><strong>Holdout</strong> : ensemble tenu à l’écart de la sélection
+du candidat jusqu’au gel ; le holdout 200 est désormais
+<strong>consommé</strong>.</li>
+<li><strong>QA</strong> : règles de qualité observable, distinctes de la
+classe buzz/tendance et de l’incertitude intrinsèque du futur.</li>
+<li><strong>Gate</strong> : autorisation opérationnelle de présenter ou
+non une classe.</li>
+<li><strong>Scope de normalisation</strong> : contexte dans lequel
+Google Trends ramène un signal à 0–100 ; ne définit pas un volume de
+ventes.</li>
+<li><strong>As-of</strong> : dernière date réellement disponible pour
+une décision à une époque donnée.</li>
+<li><strong>Leakage</strong> : utilisation directe ou indirecte
+d’information qui n’aurait pas été connue à la date de décision.</li>
+<li><strong>F1 macro</strong> : moyenne non pondérée des F1 des deux
+classes.</li>
+<li><strong>Couverture sélective</strong> : fraction des cas autorisés à
+recevoir une classification exploitable ; communiquer conjointement leur
+taux d’erreur.</li>
+</ul>
+<p><strong>Sources exactes incluses :</strong>
+<code>resultats/final_200/</code> (7 fichiers CSV/JSON reçus),
+<code>provenance/</code> (bilan métadonnées et checksums),
+<code>SILLAGE_M2_V4/v43/</code> (code V4.3),
+<code>SILLAGE_M2_V4/v42/</code> et <code>v41/</code> (dépendances),
+<code>SILLAGE_M2_V4/src/m2_model.py</code> (classifieur),
+<code>SILLAGE_M2_V4/validation_synthetique/</code> (générateur et
+exemples), <code>historique_codes/</code> (traces V3 et V3.2) et code V2
+déjà conservé dans le dépôt de l’équipe.</p>
+<p><strong>Données absentes de l’archive publique et indispensables pour
+réentraîner sur les vrais signaux :</strong> les 3 partitions GT150
+issues du PC, leur manifeste de provenance, le modèle original entraîné
+et les versions exactes de l’environnement au moment du run. La
+procédure <code>tools/collecter_artefacts_locaux.py</code> les récupère
+de manière contrôlée sans les ajouter automatiquement à Git.</p>
+<hr />
+<p><strong>Décision formelle :</strong> M2 V4.3 a atteint tous les
+<strong>objectifs effectivement mesurables</strong> de son test réservé
+synthétique (5/5), et peut être intégré <strong>en mode
+expérimental</strong> à SILLAGE. Il reste à démontrer <strong>la
+précision sur vrais concepts, l’incertitude temporelle sur mécanismes
+indépendants, la robustesse prospective, les droits sur les données et
+le bénéfice de M2 sur M3</strong> avant d’affirmer la performance du
+produit global en contexte commercial.</p>
+</body>
+</html>

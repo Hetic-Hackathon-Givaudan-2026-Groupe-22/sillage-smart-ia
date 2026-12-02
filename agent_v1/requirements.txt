@@ -1,0 +1,6 @@
+fastapi>=0.110,<1
+uvicorn>=0.25,<1
+pydantic>=2,<3
+pytest>=8,<10  # local tests
+pandas>=2,<3  # scientific archive assertion in tests
+# optional: openai>=1.0

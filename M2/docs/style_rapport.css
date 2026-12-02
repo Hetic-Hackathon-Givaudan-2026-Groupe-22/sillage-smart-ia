@@ -1,0 +1,9 @@
+@page {size:A4; margin:17mm 17mm 18mm 18mm; @bottom-center {content: 'SILLAGE — M2 V4.3  •  Page ' counter(page) ' / ' counter(pages); font-size:8pt; color:#64748b;}}
+html,body{font-family:'DejaVu Sans',Arial,sans-serif;font-size:9.6pt;line-height:1.55;color:#17283b;}
+h1{font-size:23pt;color:#123956;line-height:1.18;margin:0 0 15pt;page-break-after:avoid;}h2{font-size:15pt;color:#154767;margin-top:19pt;margin-bottom:8pt;border-bottom:1px solid #d6e0e7;padding-bottom:5pt;page-break-after:avoid;}h3{font-size:11.5pt;color:#1b627e;margin-top:13pt;margin-bottom:6pt;page-break-after:avoid;}h4{font-size:10pt;color:#26435b;margin-top:9pt;page-break-after:avoid;}
+p{margin:0 0 7pt;}strong{color:#102d42;}a{color:#155f8f;text-decoration:none;}blockquote{margin:10pt 0 15pt;padding:8pt 10pt;border-left:3px solid #9db8c7;background:#f4f8fa;font-size:8.8pt;}code{font-family:'DejaVu Sans Mono',monospace;font-size:8pt;overflow-wrap:anywhere;}pre{font-family:'DejaVu Sans Mono',monospace;background:#eff4f7;border:1px solid #dfebf0;border-radius:4pt;padding:10pt;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt;line-height:1.4;}
+img{max-width:100%;height:auto;max-height:150mm;object-fit:contain;display:block;margin:8pt auto;}figure{text-align:center;break-inside:avoid;}
+table{border-collapse:collapse;table-layout:auto;width:100%;margin:7pt 0 13pt;font-size:8.0pt;line-height:1.35;}
+table th,table td{border:1px solid #d8e2e8;padding:5pt 5pt;vertical-align:top;overflow-wrap:anywhere;}
+table th{background:#e8f1f6;color:#18445e;font-weight:700;}tr{break-inside:avoid;}ul,ol{padding-left:19pt;margin-top:5pt;margin-bottom:10pt;}li{margin:0 0 4pt;}hr{border:none;border-top:1px solid #dce5eb;margin:18pt 0;}
+nav#TOC{font-size:9.3pt;border:1px solid #e1e9ee;background:#f5f9fb;padding:8pt 14pt;margin:12pt 0 18pt;}nav#TOC li{margin-bottom:3pt;}

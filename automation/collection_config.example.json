@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "command": [
+    "py",
+    "-3.12",
+    "-m",
+    "pipeline_daily.collector"
+  ],
+  "description": "Import automatique d'exports CSV autorises. Pas de telechargement Google Trends.",
+  "retrain_models": false,
+  "auto_approve_documents": false
+}

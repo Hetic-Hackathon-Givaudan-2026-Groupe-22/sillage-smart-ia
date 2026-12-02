@@ -1,0 +1,10 @@
+# Assemblage des dépendances déclarées par les modules.
+# Vérifier la résolution et les versions dans un venv neuf avant publication.
+-r agent_v1/requirements.txt
+-r agent1_release/requirements.txt
+-r agent2_m4/requirements.txt
+-r agent3_m5/requirements.txt
+-r agent3_m5/requirements-vector.txt
+httpx
+requests
+pytest
