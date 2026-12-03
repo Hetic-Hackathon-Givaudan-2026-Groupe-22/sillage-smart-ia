@@ -41,9 +41,14 @@ def m1_trace(cycle, result, index):
             "parameters":params,
             "score_note":"Robust Z is a statistical deviation, growth_lag is a ratio, not a probability."}
 
-def model_scores(result, trace):
+def model_scores(result, trace, cycle):
+    m2_rows = [r for r in (cycle.get('agent1', {}).get('audit') or {}).get('m2_by_topic', [])
+               if r.get('topic_id') == result['topic_id'] and r.get('as_of_month') == cycle['as_of_month']]
+    m2 = m2_rows[0] if len(m2_rows) == 1 else {}
     return {"m1_robust_z":(trace.get("market_event") or {}).get("robust_z"),
             "m1_growth_ratio":(trace.get("market_event") or {}).get("growth_lag"),
+            "m2_synthetic_ambiguity_risk_uncalibrated":number(m2.get("risque_ambiguite_synthetique_non_calibre")),
+            "m2_qa_signal":m2.get("qa_signal"),
             "m3_v3_persistence_score":result.get("score_v3_uncalibrated"),
             "m3_v2":result.get("m3_v2_scores"),
             "scores_are_calibrated_probabilities":False,
