@@ -42,7 +42,7 @@ def card(cycle, result, detail=False, signal_index=None):
         "decision_final": result.get("decision_final"),
         "m1": result.get("m1_detection"),
         "m1_trace": trace,
-        "scores": model_scores(result, trace),
+        "scores": model_scores(result, trace, cycle),
         "m2": result.get("m2_context"),
         "m3": {"forecasts": forecasts, "score_v3_uncalibrated": result.get("score_v3_uncalibrated"),
                "scores_are_calibrated": False, "disagreements": result.get("m3_disagreements")},
