@@ -14,6 +14,7 @@ from agent_v1.llm import optional_llm_explanation
 from .settings import Settings
 from .m1_input import selected_from_csv,selected_from_events
 from .models_runtime import get_frozen_runtime,runtime_status,digest
+from pipeline_daily import releases
 
 router=APIRouter(prefix='/v1/agent1',tags=['SILLAGE Agent 1 · M1 → M2 → M3'])
 
@@ -65,8 +66,8 @@ def demo_analyze(q:DemoRequest):
 @router.post('/run',dependencies=[Depends(require_access)])
 def run_full_agent(q:RunRequest):
     """New frozen inference from real M1 event records (or configured M1 detector export)."""
-    if q.as_of_month!='2026-10':
-        raise HTTPException(422,'Frozen GT150+M2 only valid for as_of_month=2026-10. New snapshot requires a new release')
+    if q.as_of_month not in releases.available():
+        raise HTTPException(422,f'No validated data release for as_of_month={q.as_of_month}; available: {releases.available()}')
     cfg=Settings.from_env()
     if q.m1_events is None:
         if not cfg.m1_events.is_file():raise HTTPException(503,'M1 detector events CSV not present')
@@ -80,7 +81,7 @@ def run_full_agent(q:RunRequest):
         event_source='M1_DETECTOR_EVENTS_IN_REQUEST'
         event_sha256=hashlib.sha256(json.dumps(q.m1_events,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     try:
-        engine=get_frozen_runtime()
+        engine=get_frozen_runtime(q.as_of_month)
         report=engine.run(selected,q.as_of_month)
     except (FileNotFoundError,ImportError) as e:
         raise HTTPException(503,'Frozen runtime artifact or dependency unavailable: '+str(e))

@@ -46,7 +46,7 @@ def test_m1_real_p0_source_has_four_topics():
 
 def test_dynamic_requires_actual_runtime_not_fake_data(monkeypatch):
     from agent1_release import router
-    def no_runtime():raise FileNotFoundError('Frozen M2 model absent')
+    def no_runtime(*args):raise FileNotFoundError('Frozen M2 model absent')
     monkeypatch.setattr(router,'get_frozen_runtime',no_runtime)
     x=client.post('/v1/agent1/run',json={'as_of_month':'2026-10'})
     assert x.status_code==503

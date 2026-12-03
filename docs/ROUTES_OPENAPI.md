@@ -15,7 +15,8 @@ Toutes les routes ci-dessous appartiennent à **une seule** application `sillage
 | `GET` | `/v1/agent3/health` | Health |
 | `POST` | `/v1/agent3/report` | Report |
 | `GET` | `/v1/agent3/trends/{topic_id}` | Trends Context |
-| `POST` | `/v1/sillage/analyze` | Analyze |
+| `POST` | `/v1/sillage/analyze` | Analyze (sans `as_of_month` : mois du dernier cycle automatique) |
+| `GET` | `/v1/sillage/latest` | Dernier cycle automatique calculé |
 | `POST` | `/v1/sillage/chat` | Chat |
 
 Swagger interactif : `/docs` ; schéma : `/openapi.json`.

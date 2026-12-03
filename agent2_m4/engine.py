@@ -17,6 +17,7 @@ import pandas as pd
 
 from . import m4_core as core
 from .settings import AS_OF_MAX, GT_SHA, Settings
+from pipeline_daily import releases
 
 SCHEMA_VERSION = 'sillage_agent2_m4_v1'
 MARKETS = ('FR', 'US', 'JP', 'KR', 'AE')
@@ -36,18 +37,30 @@ def _sha(path: Path) -> tuple[str, str]:
     return sha, ('identique_apres_fin_de_ligne_CRLF' if crlf == GT_SHA else 'DIFFERENT')
 
 
-@lru_cache(maxsize=1)
-def dataset() -> dict:
+@lru_cache(maxsize=2)
+def dataset(as_of_month: str = AS_OF_MAX) -> dict:
+    """GT150 gelé jusqu'à 2026-10 ; au-delà, uniquement une release automatique validée."""
     cfg = Settings.from_env()
-    if not cfg.gt.is_file():
-        raise FileNotFoundError(f'GT150 introuvable : {cfg.gt}')
-    sha, status = _sha(cfg.gt)
-    df = pd.read_csv(cfg.gt, dtype={'topic_id': 'string', 'country_iso2': 'string'})
+    path = cfg.gt
+    if as_of_month > AS_OF_MAX:
+        rel = releases.resolve(as_of_month)          # ValueError si non validée
+        path = rel['path']
+    if not path.is_file():
+        raise FileNotFoundError(f'GT150 introuvable : {path}')
+    if path == cfg.gt:
+        sha, status = _sha(cfg.gt)
+    else:
+        sha, status = rel['sha256'], 'release_auto_sha256_verifiee'
+    df = pd.read_csv(path, dtype={'topic_id': 'string', 'country_iso2': 'string'})
     if 'frequency' not in df.columns:
         df['frequency'] = 'monthly'
     df['month'] = df['period_start'].astype(str).str[:7]
-    return {'df': df, 'sha256': sha, 'sha_status': status, 'path': str(cfg.gt),
+    return {'df': df, 'sha256': sha, 'sha_status': status, 'path': str(path),
             'topics': sorted(df.topic_id.unique()), 'max_month': df['month'].max()}
+
+
+def cfg_gt():
+    return Settings.from_env().gt
 
 
 def _series(topic_df: pd.DataFrame) -> list[dict]:
@@ -85,7 +98,7 @@ def _lagged_corr(lead: pd.Series, other: pd.Series) -> dict | None:
 def analyze(topic_id: str, as_of_month: str = AS_OF_MAX) -> dict:
     if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', as_of_month):
         raise ValueError('as_of_month doit être au format YYYY-MM')
-    ds = dataset()
+    ds = dataset(as_of_month if as_of_month > AS_OF_MAX else AS_OF_MAX)
     if as_of_month > ds['max_month']:
         raise ValueError(f"as_of_month postérieur aux données GT150 ({ds['max_month']})")
     if topic_id not in ds['topics']:
@@ -93,7 +106,7 @@ def analyze(topic_id: str, as_of_month: str = AS_OF_MAX) -> dict:
     tdf = ds['df'][(ds['df'].topic_id == topic_id) & (ds['df'].month <= as_of_month)]
     limitations = ['Chronologie de signaux de recherche Google Trends : aucune causalité, aucun volume, aucune vente.',
                    'Indices 0-100 normalisés séparément par pays : seules les dates sont comparées.',
-                   "La normalisation Google Trends de l'export couvre jusqu'à 2026-10 : rétrospectif, pas strictement prospectif."]
+                   f"La normalisation Google Trends de l'export couvre jusqu'à {ds['max_month']} : rétrospectif, pas strictement prospectif."]
     markets, excluded = [], []
     for c in MARKETS:
         n = int((tdf.country_iso2 == c).sum())
@@ -105,7 +118,8 @@ def analyze(topic_id: str, as_of_month: str = AS_OF_MAX) -> dict:
     base = {'schema_version': SCHEMA_VERSION, 'topic_id': topic_id, 'as_of_month': as_of_month,
             'markets_analyzed': markets, 'markets_excluded': excluded,
             'causality_claimed': False, 'human_decision_required': True,
-            'data_provenance': {'dataset': 'GT150 TECH_PASS (02_M3_M4_SERIES_94MOIS_TECH_PASS.csv)',
+            'data_provenance': {'dataset': ('GT150 TECH_PASS (02_M3_M4_SERIES_94MOIS_TECH_PASS.csv)'
+                                            if ds['path'] == str(cfg_gt()) else f"Release automatique {ds['max_month']} ({Path(ds['path']).name})"),
                                 'sha256': ds['sha256'], 'sha256_check': ds['sha_status'],
                                 'last_month_used': tdf.month.max() if len(tdf) else None,
                                 'rows_after_as_of_used': int((tdf.month > as_of_month).sum())},
