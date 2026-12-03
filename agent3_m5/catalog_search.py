@@ -18,7 +18,7 @@ def parse_json(value, default):
 
 def canonical(s):
     return "".join(c for c in unicodedata.normalize("NFKD", normalize(s))
-                   if not unicodedata.combining(c))
+                   if not (unicodedata.combining(c) and ord(c) not in (0x3099,0x309A)))
 
 def aliases_for(topic):
     return sorted({canonical(a) for a in ALIASES.get(topic, [topic.replace("_"," ")]) if a})
@@ -120,7 +120,9 @@ def search_catalog(topic_id: str, limit: int = 10):
             key,code = identity(source,doc_id,url,meta,content)
             unique[source].add(key)
             fields = product_fields(source,meta,content,aliases)
-            rank = (bool(fields["matched_composition_terms"]),match=="TITLE",bool(fields["ingredients_text"]))
+            rank = (bool((title or "").strip()),
+                    rights == "internal_use_approved" and bool(fields["matched_composition_terms"]),
+                    match == "TITLE", bool(fields["matched_composition_terms"]))
             item = {"source":source,"doc_id":doc_id,"title":title,"source_url":url,
                     "match_type":match,"review_status":review,"rights_status":rights,
                     "evidence_status":"UNVERIFIED_CANDIDATE","source_product_id":code,
