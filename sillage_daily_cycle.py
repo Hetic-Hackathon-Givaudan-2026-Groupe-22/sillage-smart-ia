@@ -158,7 +158,11 @@ def run_cycle(today: date | None = None, provider: str = 'auto', force: bool = F
             acq = {'status': 'UP_TO_DATE', 'last_complete_month': target, 'latest_release': releases.latest()}
         else:
             try:
-                acq = gt_provider.fetch_snapshot(releases.frozen_gt(), d / 'inbox', today=today)
+                if provider == 'browser':
+                    from pipeline_daily.providers import browser_trends
+                    acq = browser_trends.fetch_snapshot(releases.frozen_gt(), d / 'inbox', today=today)
+                else:
+                    acq = gt_provider.fetch_snapshot(releases.frozen_gt(), d / 'inbox', today=today)
             except gt_provider.ProviderUnavailable as e:
                 acq = {'status': 'PROVIDER_UNAVAILABLE', 'error': str(e), 'last_complete_month': target}
         report['steps']['acquisition'] = acq
@@ -236,8 +240,8 @@ def run_cycle(today: date | None = None, provider: str = 'auto', force: bool = F
 
 def main():
     ap = argparse.ArgumentParser(description='Cycle quotidien autonome SILLAGE (sans réentraînement)')
-    ap.add_argument('--provider', choices=['auto', 'none'], default=os.getenv('SILLAGE_PROVIDER', 'auto'),
-                    help='auto = connecteur sous licence si SERPAPI_API_KEY est définie ; none = inbox seule')
+    ap.add_argument('--provider', choices=['auto', 'none', 'browser'], default=os.getenv('SILLAGE_PROVIDER', 'auto'),
+                    help='auto = connecteur sous licence si SERPAPI_API_KEY est définie ; none = inbox seule ; browser = export Explore autorisé, expérimental')
     ap.add_argument('--force', action='store_true', help='recalculer même si la release est inchangée')
     a = ap.parse_args()
     r = run_cycle(provider=a.provider, force=a.force)
