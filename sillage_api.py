@@ -31,3 +31,6 @@ app.include_router(orchestration_router)
 
 from sillage_chat import router as chat_router
 app.include_router(chat_router)
+
+from sillage_discovery import router as discovery_router
+app.include_router(discovery_router)
