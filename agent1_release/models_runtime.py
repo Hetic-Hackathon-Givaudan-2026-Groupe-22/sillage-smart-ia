@@ -8,6 +8,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 from .settings import Settings,ROOT,GT_SHA,M2_SHA,V1_SHA,V3_SHA
+from pipeline_daily import releases
 
 
 def digest(path):
@@ -30,18 +31,23 @@ def runtime_status(cfg:Settings):
     runtime=all(present[k] for k in present if k!='m1_events')
     return {'ready_for_dynamic_inference':runtime,
         'artifacts_present':present, 'missing':[k for k,v in present.items() if not v],
-        'as_of_supported':'2026-10; use a new versioned data release for later months',
+        'as_of_supported':releases.available(),
+        'as_of_policy':'2026-10 = GT150 gelé ; mois suivants = releases automatiques contrôlées (pipeline_daily/releases.py)',
         'mode':'real_frozen_models' if runtime else 'demo_only_precomputed_real_cases',
         'integrity_status':'FILE_EXISTENCE_ONLY; run preflight.py --strict for SHA-256 verification'}
 
 class FrozenRuntime:
-    def __init__(self,cfg:Settings):
+    def __init__(self,cfg:Settings,as_of:str='2026-10'):
         import torch,joblib
         self.cfg=cfg
+        data=releases.resolve(as_of)   # ValueError si aucune release validée pour ce mois
+        self.as_of=as_of
+        self.gt_path=cfg.gt if data['kind']=='FROZEN_GT150' else data['path']
         for key,p in cfg.paths().items():
             if key=='m1_events':continue # validated on call, not a model artifact
             if not p.is_file():raise FileNotFoundError(f'{key}: {p}')
-        must_sha(cfg.gt,GT_SHA,'GT150 real source')
+        self.gt_sha=must_sha(cfg.gt,GT_SHA,'GT150 real source') if data['kind']=='FROZEN_GT150' else \
+            must_sha(self.gt_path,data['sha256'],f'GT auto release {as_of}')
         must_sha(cfg.m2_model,M2_SHA,'M2 V4.3 frozen model')
         must_sha(cfg.v1,V1_SHA,'M3 CNN V1 frozen weights')
         must_sha(cfg.v3,V3_SHA,'M3 V3 frozen model')
@@ -62,7 +68,7 @@ class FrozenRuntime:
         self.v2model,self.lr,self.v1,self.v2manifest=v2agent.load_trusted_models(
             cfg.v2,cfg.v2_logistic,cfg.v2_manifest,cfg.v1)
         self.v3artifact=v3adapter.check_model(cfg.v3,cfg.v3_report)
-        self.gt=pd.read_csv(cfg.gt,encoding='utf-8-sig',low_memory=False)
+        self.gt=pd.read_csv(self.gt_path,encoding='utf-8-sig',low_memory=False)
         required={'topic_id','country_iso2','period_start','value','is_synthetic','data_status','normalization_scope_id','source_url'}
         if not required<=set(self.gt.columns):raise ValueError(f'GT150 columns missing {required-set(self.gt.columns)}')
         if not self.gt.is_synthetic.astype(str).str.lower().eq('false').all():raise ValueError('Synthetic GT source rejected')
@@ -72,8 +78,8 @@ class FrozenRuntime:
         if not self.gt.value.between(0,100).all():raise ValueError('Invalid GT indices')
 
     def run(self,selected:pd.DataFrame,as_of:str):
-        # M2 frozen classifier was fit through 2026-10; don't claim prior-date backtest.
-        if as_of!='2026-10':raise ValueError('Frozen dataset/model supports as_of_month=2026-10 only')
+        # Frozen models, data release checked for this as_of only; no prior-date backtest claimed.
+        if as_of!=self.as_of:raise ValueError(f'Runtime loaded for as_of_month={self.as_of}, not {as_of}')
         if selected.empty:raise ValueError('No observed M1 topics')
         topics=set(selected.topic_id)
         gt=self.gt.loc[self.gt.topic_id.isin(topics)&self.gt.month.le(as_of)].copy()
@@ -110,6 +116,8 @@ class FrozenRuntime:
             m1row['as_of']=str(m1row['as_of'])
             row=self.v2agent.to_row_json(topic,country,source.iloc[-1],source,X[0],as_of,
                 m1row,m2row,futures[0],float(score_cnn[0]),float(score_lr[0]),predictions)
+            if self.gt_sha!=GT_SHA:  # release automatique : tracer la donnée réellement utilisée
+                row['evidence'][0].update(dataset=f'GT_AUTO_RELEASE_{as_of}',source_gt_sha256=self.gt_sha)
             if pd.isna(m2row.get('classification')):
                 row['m2_context']['classification_global']=None
             ft=self.v3opt.asof_features(X,pd.DataFrame({'topic_id':[topic],
@@ -123,7 +131,7 @@ class FrozenRuntime:
                 'decision_6m_raw_statistical_model':raw,
                 'decision_agent_secure':v3gate,'score_not_calibrated':round(score,6),
                 'quality_gate_24_months':quality,'observation_latest_month':as_of,
-                'model_sha256':V3_SHA,'source_gt_sha256':GT_SHA,
+                'model_sha256':V3_SHA,'source_gt_sha256':self.gt_sha,
                 'evidence_normalization_scope':str(source.normalization_scope_id.iloc[-1]),
                 'evidence_source_url':str(source.source_url.iloc[-1]),
                 'rag_sentence_fr':wording,'horizon_months':6,
@@ -137,9 +145,10 @@ class FrozenRuntime:
         return {'decisions':decisions,'raw_payloads':payloads,'excluded_series':excluded,
                 'm2_by_topic':json.loads(m2out.to_json(orient='records',force_ascii=False)),'as_of_month':as_of,
                 'model_sha256':{'m2':M2_SHA,'v1':V1_SHA,'v3':V3_SHA,'gt150':GT_SHA},
+                'data_release':{'as_of_month':self.as_of,'sha256':self.gt_sha,'path':self.gt_path.name},
                 'no_refit':True,'target_metric':'relative_search_interest_index_not_sales',
                 'test23_used_for_training':False,'human_decision_required':True}
 
-@lru_cache(maxsize=1)
-def get_frozen_runtime():
-    return FrozenRuntime(Settings.from_env())
+@lru_cache(maxsize=2)
+def get_frozen_runtime(as_of:str='2026-10'):
+    return FrozenRuntime(Settings.from_env(),as_of)

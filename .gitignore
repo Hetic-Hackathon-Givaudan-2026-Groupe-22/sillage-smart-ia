@@ -29,6 +29,10 @@ venv/
 **/data/inbox/
 **/data/archive/
 **/data/index.jsonl
+pipeline_daily/data/
+M2/SILLAGE_M2_V4/v43/runs/
+M3/persistance_v2/pretrained/
+M3/optimisation_v3/pretrained/
 **/data/vector_manifest.json
 agent3_m5/data/
 agent_v1/data/

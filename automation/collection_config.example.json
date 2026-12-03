@@ -3,10 +3,9 @@
   "command": [
     "py",
     "-3.12",
-    "-m",
-    "pipeline_daily.collector"
+    "sillage_daily_cycle.py"
   ],
-  "description": "Import automatique d'exports CSV autorises. Pas de telechargement Google Trends.",
+  "description": "Cycle autonome quotidien : acquisition sous licence (SERPAPI_API_KEY), controle, release datee, M1 -> M2/M3 geles -> M4 -> M5, sauvegarde. Sans cle : import de l'inbox seulement.",
   "retrain_models": false,
   "auto_approve_documents": false
 }

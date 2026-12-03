@@ -608,6 +608,26 @@
         }
       }
     },
+    "/v1/sillage/latest": {
+      "get": {
+        "tags": [
+          "SILLAGE — Orchestration"
+        ],
+        "summary": "Latest",
+        "description": "Dernier cycle automatique réussi : date, données utilisées et concepts signalés.",
+        "operationId": "latest_v1_sillage_latest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/sillage/chat": {
       "post": {
         "tags": [
@@ -711,10 +731,17 @@
             "title": "Markets"
           },
           "as_of_month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "As Of Month",
-            "default": "2026-10"
+            "description": "Vide : mois du dernier cycle automatique calculé."
           },
           "question": {
             "type": "string",
@@ -962,10 +989,17 @@
             "title": "Markets"
           },
           "as_of_month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "As Of Month",
-            "default": "2026-10"
+            "description": "Vide : mois du dernier cycle automatique calculé."
           },
           "question": {
             "type": "string",

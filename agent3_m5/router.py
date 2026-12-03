@@ -54,8 +54,9 @@ def trends_context(
     if not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", as_of_month):
         raise HTTPException(422, "as_of_month invalide")
 
-    if as_of_month > "2026-10":
-        raise HTTPException(422, "GT150 gelé à 2026-10")
+    from pipeline_daily import releases
+    if as_of_month > releases.FROZEN_AS_OF and as_of_month not in releases.available():
+        raise HTTPException(422, f"Aucune release de données validée pour {as_of_month}")
 
     selected = [
         m.strip().upper()
