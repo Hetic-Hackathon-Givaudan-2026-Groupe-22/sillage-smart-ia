@@ -53,3 +53,60 @@ def model_scores(result, trace, cycle):
             "m3_v2":result.get("m3_v2_scores"),
             "scores_are_calibrated_probabilities":False,
             "global_confidence_score":None}
+
+
+def acquisition_index(cycle):
+    """Trace raw GT rows only from a verified source archive; no guessed date."""
+    import json
+    from datetime import date
+    from pipeline_daily import releases
+    from sillage_daily_cycle import data_dir
+    rel = cycle.get("data_release") or {}
+    month = cycle["as_of_month"]
+    try:
+        if rel.get("kind") == "FROZEN_GT150":
+            path = releases.frozen_gt().parent / "01_ALL_66889_WITH_SOURCE_QA.csv"
+            expected = "ad4dc8688601da8b40adf7402993b79ed001e34f48788a4acf533cbe79bee5a0"
+        elif rel.get("kind") == "AUTO_RELEASE":
+            manifest = json.loads((releases.releases_dir()/month/"release.json").read_text(encoding="utf-8"))
+            if manifest.get("status") != "PUBLISHED" or manifest.get("sha256") != rel.get("sha256"):
+                return {}
+            expected = manifest["snapshot_sha256"]
+            if len(expected)!=64 or any(c not in "0123456789abcdef" for c in expected):
+                return {}
+            path = data_dir()/"archive"/(expected+".csv")
+        else:
+            return {}
+        if not path.is_file() or releases.sha256(path) != expected:
+            return {}
+        index = {}
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                if row.get("period_start","")[:7] != month or row.get("is_synthetic","").lower() not in ("false","0","no"):
+                    continue
+                key = (row.get("topic_id"),row.get("country_iso2"),row.get("normalization_scope_id") or row.get("normalization_scope"),row.get("source_url"))
+                collected = row.get("collected_at")
+                if collected:
+                    try:
+                        date.fromisoformat(collected[:10])
+                    except ValueError:
+                        collected = None
+                entry = {"collection_date":collected or None,"source_archive_sha256":expected,
+                         "raw_file":row.get("raw_file") or None,"raw_sha256":row.get("raw_sha256") or None,
+                         "batch_id":row.get("batch_id") or None,"provider":row.get("provider") or row.get("source"),
+                         "query_original":row.get("query_original") or None,"value":number(row.get("value"))}
+                index.setdefault(key,[]).append(entry)
+        return index
+    except (OSError,ValueError,TypeError,KeyError):
+        return {}
+
+def acquisition_trace(result, observed_index, index):
+    source = result.get("observed_source") or {}
+    key = (result["topic_id"],result["country_iso2"],source.get("normalization_scope"),source.get("url"))
+    rows = [r for r in index.get(key,[]) if r.get("value") is not None and observed_index is not None and abs(r["value"]-observed_index)<=0.00005]
+    if len(rows) != 1:
+        return {"collection_date":None,"collection_date_status":"NO_UNIQUE_VERIFIED_SOURCE_ROW"}
+    row = dict(rows[0])
+    row.pop("value",None)
+    row["collection_date_status"] = "SOURCE_RECORDED" if row["collection_date"] else "NOT_RECORDED_IN_SOURCE"
+    return row
