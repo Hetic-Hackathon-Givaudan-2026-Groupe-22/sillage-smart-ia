@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from agent1_release.router import require_access as require_agent1
 from agent3_m5.router import require_access as require_shared
 from sillage_daily_cycle import latest_cycle
+from agent3_m5.catalog_search import search_catalog
 from sillage_traceability import m1_index, m1_trace, model_scores, acquisition_index, acquisition_trace
 
 router = APIRouter(prefix="/v1/sillage", tags=["SILLAGE Dashboard"],
@@ -69,6 +70,11 @@ def card(cycle, result, detail=False, signal_index=None, source_index=None):
         "human_decision_required": True,
     }
     if detail:
+        # Live catalog context is separate from the historical saved cycle.
+        try:
+            out["m5"]["current_catalog"] = search_catalog(topic, limit=5)
+        except FileNotFoundError:
+            out["m5"]["current_catalog"] = {"status": "CATALOG_UNAVAILABLE"}
         out["m4"]["full_result"] = a2
         out["m5"]["full_result"] = a3
         out["m5"]["unique_candidate_counts"] = catalog.get("unique_candidate_counts")
