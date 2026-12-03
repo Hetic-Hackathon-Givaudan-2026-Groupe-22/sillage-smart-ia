@@ -40,3 +40,25 @@ with TestClient(app) as client:
 PY
 ```
 No history refresh or cloud deployment is performed by this change.
+
+
+## Traceability extension
+- m1_trace.market_event is the last event for the exact country and normalization
+  scope in the saved detector CSV. The original m1 date is concept-level.
+  No matching event means null, not zero and not a claim of no emergence.
+- scores.m1_robust_z and m1_growth_ratio are statistical indicators.
+  Growth ratio is not a percentage until multiplied by 100 for display.
+- scores.m2_synthetic_ambiguity_risk_uncalibrated is the original saved M2
+  ambiguity detector score, trained with synthetic ambiguity examples. It is
+  not a business confidence score. Classification gate remains authoritative.
+- scores.m3_v3_persistence_score and optional m3_v2 scores are uncalibrated.
+  V2 scores and verified V2 hashes are preserved in newly computed cycles;
+  older snapshots may lack them. No recomputation is required for the dashboard.
+- The frozen GT150 technical CSV and its original assembly CSV do not contain
+  a collection date. The latter can supply verified archive metadata, raw file,
+  raw hash if recorded, batch and query. New auto releases can supply collected_at
+  from their hash-verified original snapshot archive if the exact row is unique.
+  The observation month and calculation date never stand in for collection date.
+- No global confidence number is constructed. Missing scores remain null.
+- M4 status describes availability, not commercial validation. Excluded markets
+  and documentary provenance are returned separately.
