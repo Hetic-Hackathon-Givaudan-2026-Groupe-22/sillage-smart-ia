@@ -1,0 +1,46 @@
+{
+  "status": "TECHNICAL_RELEASE_CANDIDATE_NOT_BUSINESS_VALIDATED",
+  "release_ready_for_business_or_publication": false,
+  "technical_pass_cnn_experiment_only": true,
+  "assembly_path": "C:\\Users\\chadh\\Projects\\Givaudan\\SILLAGE_GT_150_RUNS\\ASSEMBLAGE_20261201T112908Z",
+  "source_assembly_sha256": "ad4dc8688601da8b40adf7402993b79ed001e34f48788a4acf533cbe79bee5a0",
+  "input_rows_preserved": 66889,
+  "original_v1_rows_preserved": 12784,
+  "concepts_all": 150,
+  "distinct_series_all": 724,
+  "series_technical_pass": 636,
+  "series_held_for_review": 88,
+  "rows_technical_pass": 59784,
+  "rows_held_for_review": 7105,
+  "concepts_with_technical_pass": 147,
+  "passes_by_market": {
+    "AE": 135,
+    "FR": 121,
+    "JP": 133,
+    "KR": 131,
+    "US": 116
+  },
+  "review_reasons": {
+    "QA_ROW_REVIEW_OR_UNKNOWN": 83,
+    "QA_FLAGS_PRESENT": 76,
+    "INITIAL_IMPORT_REVIEW": 76,
+    "VERY_SPARSE_LESS_THAN_6_NONZERO_MONTHS": 61,
+    "ALL_ZERO_LOW_SIGNAL": 55,
+    "NOT_COMPLETE_94_MONTHS": 32
+  },
+  "initial_import_rejections": 1637,
+  "initial_import_processed_files": {
+    "SINGLE_CSV_FILES": 23,
+    "BATCH_CSV_FILES": 114
+  },
+  "warnings": [
+    "TECHNICAL_PASS only certifies format and basic time-series integrity, not semantic relevance or prospective validity.",
+    "Google Trends normalizes 5-term batches jointly; do NOT compare index levels across scopes or countries.",
+    "Historic 2014-2026 reference indices and new 2019-2026 batch indices must not be treated as identically scaled.",
+    "Series with QA flags, nonnumerical values, missing months, or all zero are held in review, not deleted.",
+    "Legacy censored 0.5 values flagged NEEDS_REVIEW are excluded from model-ready exports.",
+    "Overlapping rolling CNN windows are not independent. Split by date, test on held-out concepts, preserve normalization scopes.",
+    "Google Trends is an interest index, not sales, and does not provide supervised buzz/trend labels for M2.",
+    "Recheck source rights before sharing data externally."
+  ]
+}
