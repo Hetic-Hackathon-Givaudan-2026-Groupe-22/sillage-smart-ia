@@ -174,8 +174,13 @@ def run_cycle(today: date | None = None, provider: str = 'auto', force: bool = F
 
         # 3. compatibilité temporelle -> release
         builds = []
-        for snap in imp['new_snapshots']:
-            builds.append(releases.build(d / 'snapshots.sqlite3', snap['sha256']))
+        con.execute('CREATE TABLE IF NOT EXISTS release_attempts (snapshot_sha256 TEXT PRIMARY KEY, status TEXT NOT NULL)')
+        pending = con.execute('SELECT s.sha256 FROM snapshots s LEFT JOIN release_attempts a ON s.sha256=a.snapshot_sha256 WHERE a.snapshot_sha256 IS NULL ORDER BY s.ingested_utc,s.sha256').fetchall()
+        for (snapshot_sha,) in pending:
+            built = releases.build(d / 'snapshots.sqlite3', snapshot_sha)
+            builds.append(built)
+            con.execute('INSERT INTO release_attempts VALUES (?,?)', (snapshot_sha,built['status']))
+            con.commit()
         report['steps']['release'] = builds or [{'status': 'NO_NEW_SNAPSHOT'}]
 
         as_of = releases.latest()
@@ -184,18 +189,17 @@ def run_cycle(today: date | None = None, provider: str = 'auto', force: bool = F
         report.update(as_of_month=as_of, data_release={'kind': data['kind'], 'sha256': data_sha,
                                                        'file': data['path'].name})
         prev = latest_cycle()
-        if prev and prev.get('data_release', {}).get('sha256') == data_sha and not force:
+        if prev and prev.get('status') == 'SUCCESS' and prev.get('data_release', {}).get('sha256') == data_sha and not force:
             report['status'] = 'UP_TO_DATE_NO_RECOMPUTE'
             report['latest_cycle_run_id'] = prev['run_id']
         else:
             # 4. M1
             m1 = run_m1(data['path'], out, as_of, recent_months)
             report['m1'] = {k: v for k, v in m1.items() if k != 'events'}
-            if not m1['events']:
-                raise RuntimeError('M1 : aucun événement récent ; rien à transmettre à M2/M3')
             client = _client()
-            # 5. M2/M3 (modèles gelés)
-            a1 = _post(client, '/v1/agent1/run', {'as_of_month': as_of, 'm1_events': m1['events']}, 'AGENT1')
+            # No signal is a valid observation, not an inference error.
+            a1 = (_post(client, '/v1/agent1/run', {'as_of_month': as_of, 'm1_events': m1['events']}, 'AGENT1')
+                  if m1['events'] else {'mode':'NO_RECENT_M1_EVENTS','results':[],'n_m1_topics':0,'n_market_results':0})
             # 6. M4 + M5 pour chaque concept signalé par M1
             a2, a3 = {}, {}
             for topic in sorted({r['topic_id'] for r in a1['results']}):
@@ -210,7 +214,9 @@ def run_cycle(today: date | None = None, provider: str = 'auto', force: bool = F
                         'use_llm': False, 'strict_historical': True, 'top_k': 5}, 'AGENT3')
                 except RuntimeError as e:
                     a3[topic] = {'status': 'ERROR', 'error': str(e)}
-            report.update(status='SUCCESS', agent1=a1, agent2=a2, agent3=a3,
+            failures = [f'{name}:{topic}' for name,results in [('M4',a2),('M5',a3)] for topic,v in results.items()
+                        if v.get('status') == 'ERROR' or v.get('topic_id') != topic or v.get('as_of_month') != as_of]
+            report.update(status='PARTIAL_AGENT_FAILURE' if failures else 'SUCCESS', agent_failures=failures, agent1=a1, agent2=a2, agent3=a3,
                           n_topics=a1['n_m1_topics'], n_results=a1['n_market_results'])
         report['finished_utc'] = _now()
         if report['status'] == 'SUCCESS':
@@ -249,7 +255,7 @@ def main():
     brief['acquisition'] = r.get('steps', {}).get('acquisition', {}).get('status')
     brief['release'] = [b.get('status') for b in r.get('steps', {}).get('release', [])]
     print(json.dumps(brief, ensure_ascii=False, indent=2))
-    failed = r['status'] == 'FAILED' or brief['acquisition'] == 'PROVIDER_UNAVAILABLE' \
+    failed = r['status'] in ('FAILED','PARTIAL_AGENT_FAILURE') or brief['acquisition'] == 'PROVIDER_UNAVAILABLE' \
         or r.get('steps', {}).get('import', {}).get('rejected_files') \
         or any(str(s).startswith('REJECTED') for s in brief['release'])
     raise SystemExit(2 if failed else 0)

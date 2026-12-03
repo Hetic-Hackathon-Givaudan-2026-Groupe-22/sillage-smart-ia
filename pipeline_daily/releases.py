@@ -112,6 +112,13 @@ def build(db: Path, snapshot_sha: str, frozen: Path | None = None) -> dict:
                       reason=f'as_of {as_of} <= {FROZEN_AS_OF} : le GT150 gelé fait foi pour cette période')
         return report
 
+    existing = _manifest(as_of)
+    if existing is not None:
+        resolve(as_of)  # integrity check before accepting an existing immutable month
+        report.update(status='ALREADY_PUBLISHED' if existing.get('snapshot_sha256') == snapshot_sha else 'REJECTED_MONTH_ALREADY_PUBLISHED',
+                      reason='Published monthly release is immutable; retain original snapshot and manifest.')
+        return report
+
     ref = pd.read_csv(frozen, encoding='utf-8-sig', dtype={'topic_id': str, 'country_iso2': str})
     ref['month'] = ref.period_start.str[:7]
     recipe = ref.drop_duplicates(['topic_id', 'country_iso2']).set_index(['topic_id', 'country_iso2'])
