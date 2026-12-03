@@ -89,11 +89,15 @@ def run_full_agent(q:RunRequest):
         raise HTTPException(422,'Frozen inference refused: '+str(e))
     # Use the same verified RAG contract as the historical demonstration.
     results=[]
+    raw_by_key = {(x['topic_id'],x['country_iso2']):x for x in report.get('raw_payloads',[])}
     for case in report.pop('decisions'):
         d=explain(case,q.question,q.top_k)
         d['execution_mode']='FROZEN_M1_EVENTS_M2_AND_M3_REAL_INFERENCE'
         d['llm']=optional_llm_explanation(d) if q.use_llm else {'llm_used':False}
+        raw = raw_by_key.get((d['topic_id'],d['country_iso2']),{})
+        d['m3_v2_scores'] = {k:raw.get(k) for k in ('score_consensus_not_calibrated','score_cnn_not_calibrated','score_logistic_not_calibrated')}
         results.append(d)
+    report['model_sha256'].update(v2=engine.v2manifest['selected_model_weights_sha256'], v2_logistic=engine.v2manifest['logistic_baseline_portable_json_sha256'])
     report.pop('raw_payloads',None)  # Keep raw payload only in audit process, not in HTTP responses.
     return {'schema_version':'sillage_agent1_full_runtime_v1',
             'mode':'DYNAMIC_FROZEN_INFERENCE','m1_event_source':event_source,
