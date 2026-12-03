@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from agent1_release.router import require_access as require_agent1
 from agent3_m5.router import require_access as require_shared
 from sillage_daily_cycle import latest_cycle
-from sillage_traceability import m1_index, m1_trace, model_scores
+from sillage_traceability import m1_index, m1_trace, model_scores, acquisition_index, acquisition_trace
 
 router = APIRouter(prefix="/v1/sillage", tags=["SILLAGE Dashboard"],
                    dependencies=[Depends(require_agent1), Depends(require_shared)])
@@ -22,7 +22,7 @@ def module_result(cycle, agent, topic):
         return {"status": "INCONSISTENT_RESULT"}
     return value
 
-def card(cycle, result, detail=False, signal_index=None):
+def card(cycle, result, detail=False, signal_index=None, source_index=None):
     topic, market = result["topic_id"], result["country_iso2"]
     a2 = module_result(cycle, "agent2", topic)
     a3 = module_result(cycle, "agent3", topic)
@@ -36,6 +36,7 @@ def card(cycle, result, detail=False, signal_index=None):
     catalog = a3.get("catalog_context") or {}
     forecasts = forecast_fields(result)
     trace = m1_trace(cycle, result, signal_index if signal_index is not None else m1_index(cycle))
+    acquisition = acquisition_trace(result, last.get("last_index"), source_index if source_index is not None else acquisition_index(cycle))
     out = {
         "topic_id": topic, "country_iso2": market,
         "as_of_month": cycle["as_of_month"],
@@ -50,7 +51,7 @@ def card(cycle, result, detail=False, signal_index=None):
                          "last_6_months": last.get("last_6_months", []),
                          "normalization_scope": scope, "source_url": observed.get("url"),
                          "source_observation_month": observed.get("as_of"),
-                         "collection_date": None, "collection_date_status": "NOT_ESTABLISHED_IN_SAVED_CYCLE", "index_unit": "relative_search_interest_0_100"},
+                         **acquisition, "index_unit": "relative_search_interest_0_100"},
         "m4": {"status": a2.get("status") or "ANALYSIS_AVAILABLE", "lead_market_candidate": a2.get("lead_market_candidate"),
                "markets_analyzed": a2.get("markets_analyzed", []),
                "markets_excluded": a2.get("markets_excluded", [])},
@@ -87,10 +88,11 @@ def dashboard(topic_id: str | None = Query(None, max_length=100),
             if (topic_id is None or r["topic_id"] == topic_id)
             and (country_iso2 is None or r["country_iso2"] == country_iso2)]
     signals = m1_index(c)
+    sources = acquisition_index(c)
     return {"schema_version": "sillage_dashboard_v1", "run_id": c["run_id"],
             "as_of_month": c["as_of_month"], "total": len(rows),
             "offset": offset, "limit": limit,
-            "results": [card(c, r, signal_index=signals) for r in rows[offset:offset+limit]],
+            "results": [card(c, r, signal_index=signals, source_index=sources) for r in rows[offset:offset+limit]],
             "discovery_is_not_prediction": True}
 
 @router.get("/dashboard/{topic_id}/{country_iso2}")
