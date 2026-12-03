@@ -36,6 +36,9 @@ def discovery(limit: int = Query(100, ge=1, le=500)):
 @router.post("/discovery/qualify")
 def qualify_candidate(market: str = Query(..., pattern="^(FR|US|JP|KR|AE)$"),
                       title: str = Query(..., min_length=1, max_length=300)):
+    import os
+    if os.getenv('SILLAGE_ENABLE_DISCOVERY_QUALIFICATION') != '1':
+        raise HTTPException(503, 'Qualification disabled')
     from sillage_food_qualification import qualify
     path = data_dir() / "food_browser" / "candidates.sqlite"
     if not path.is_file():
