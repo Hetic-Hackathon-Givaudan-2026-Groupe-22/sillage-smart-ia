@@ -11,6 +11,11 @@ STAGING = Path(__file__).resolve().parent / "data/staging"
 # Alias initiaux contrôlés : élargir depuis le catalogue
 # GT150 après vérification des termes et du contexte.
 ALIASES = {
+    "matcha": ["matcha", "抹茶", "말차", "ماتشا"],
+    "yuzu": ["yuzu", "柚子", "ゆず", "ユズ", "유자"],
+    "baklava": ["baklava", "baklavas", "بقلاوة", "バクラヴァ", "바클라바"],
+    "chocolate": ["chocolate", "chocolates", "chocolat", "chocolats", "チョコレート", "초콜릿", "شوكولاتة"],
+    "acai_bowl": ["acai bowl", "açaí bowl", "acai bowls", "açaí bowls", "アサイーボウル", "아사이볼"],
     "pistachio": [
         "pistachio", "pistachios",
         "pistache", "pistaches",

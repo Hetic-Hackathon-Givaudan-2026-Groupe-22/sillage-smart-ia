@@ -92,7 +92,7 @@ def acquisition_index(cycle):
                     except ValueError:
                         collected = None
                 entry = {"collection_date":collected or None,"source_archive_sha256":expected,
-                         "raw_file":row.get("raw_file") or None,"raw_sha256":row.get("raw_sha256") or None,
+                         "raw_file":(row.get("raw_file") or "").replace("\\","/").rsplit("/",1)[-1] or None,"raw_sha256":row.get("raw_sha256") or None,
                          "batch_id":row.get("batch_id") or None,"provider":row.get("provider") or row.get("source"),
                          "query_original":row.get("query_original") or None,"value":number(row.get("value"))}
                 index.setdefault(key,[]).append(entry)
