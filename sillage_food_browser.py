@@ -27,10 +27,17 @@ def collect(page, market, output):
     category = page.get_by_text(re.compile(r"^Food\s*(?:&|and)\s*Drink$", re.I))
     category.first.wait_for(state="visible", timeout=20000)
     export = page.get_by_role("button", name=re.compile("export", re.I))
+    # Keep the export menu below the fixed Google navigation bar.
+    page.evaluate("window.scrollTo(0, 0)")
     export.first.click(timeout=15000)
-    csv_option = page.get_by_text(re.compile(r"CSV", re.I))
+    # Match the actual menu action, never the decorative "csv" icon.
+    action = page.get_by_role("menuitem", name=re.compile(r"CSV", re.I))
+    if not action.count():
+        action = page.get_by_text(re.compile(r"^(?:Download|Export)\s+(?:as\s+)?CSV(?:\s+file)?$", re.I))
+    action.first.wait_for(state="visible", timeout=10000)
     with page.expect_download(timeout=30000) as download:
-        csv_option.first.click(timeout=10000)
+        # Keyboard activation avoids the sticky header intercepting pointer events.
+        action.first.press("Enter", timeout=10000)
     download.value.save_as(output)
     return url
 
