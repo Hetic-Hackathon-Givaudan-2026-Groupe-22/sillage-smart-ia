@@ -37,3 +37,24 @@ app.include_router(discovery_router)
 
 from sillage_dashboard import router as dashboard_router
 app.include_router(dashboard_router)
+
+
+# A single external key, shared across the three internal routers.
+# Health remains public; no data or model endpoint is public in production.
+import os
+import hmac
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+@app.middleware("http")
+async def protect_api(request: Request, call_next):
+    production = os.getenv("SILLAGE_ENV", "development").lower() in ("production", "staging")
+    keys = [os.getenv(k, "") for k in ("SILLAGE_SHARED_API_KEY", "SILLAGE_AGENT1_API_KEY", "SILLAGE_AGENT2_API_KEY")]
+    if request.url.path.startswith("/v1/"):
+        if production and (not all(keys) or len(set(keys)) != 1):
+            return JSONResponse({"detail":"Unified API key configuration required"},status_code=503)
+        if any(keys):
+            supplied = request.headers.get("x-sillage-api-key", "")
+            if not all(hmac.compare_digest(supplied,k) for k in keys if k):
+                return JSONResponse({"detail":"API key required"},status_code=401)
+    return await call_next(request)
