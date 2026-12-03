@@ -34,3 +34,6 @@ app.include_router(chat_router)
 
 from sillage_discovery import router as discovery_router
 app.include_router(discovery_router)
+
+from sillage_dashboard import router as dashboard_router
+app.include_router(dashboard_router)

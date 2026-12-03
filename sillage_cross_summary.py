@@ -62,6 +62,8 @@ def cross_agent_summary(a1: dict, a2: dict, a3: dict) -> dict:
         "agent1": {
             "decision": decision,
             "classification": m2.get("classification_global"),
+            "forecast_m_plus_1": m3.get("M_plus_1"),
+            "forecast_m_plus_3": m3.get("M_plus_3"),
             "forecast_m_plus_6": m3.get("M_plus_6"),
             "execution_mode": a1.get("execution_mode"),
             "business_certified": a1.get(

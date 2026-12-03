@@ -205,6 +205,8 @@ def latest():
             {"topic_id": r["topic_id"], "country_iso2": r["country_iso2"],
              "decision_final": r.get("decision_final"),
              "classification": (r.get("m2_context") or {}).get("classification_global"),
+             "forecast_m_plus_1": (r.get("m3_forecasts") or {}).get("M_plus_1"),
+             "forecast_m_plus_3": (r.get("m3_forecasts") or {}).get("M_plus_3"),
              "forecast_m_plus_6": (r.get("m3_forecasts") or {}).get("M_plus_6")}
             for r in c["agent1"]["results"]
         ],
