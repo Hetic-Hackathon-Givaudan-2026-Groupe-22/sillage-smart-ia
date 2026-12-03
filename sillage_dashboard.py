@@ -71,6 +71,9 @@ def card(cycle, result, detail=False, signal_index=None, source_index=None):
     if detail:
         out["m4"]["full_result"] = a2
         out["m5"]["full_result"] = a3
+        out["m5"]["unique_candidate_counts"] = catalog.get("unique_candidate_counts")
+        out["m5"]["results_by_source"] = catalog.get("results_by_source")
+        out["m5"]["catalog_historical_availability_verified"] = catalog.get("historical_availability_verified", False)
         out["m5"]["associated_products"] = [
             {**p, "ingredient_presence_verified": False}
             for p in catalog.get("results", [])]
