@@ -85,7 +85,8 @@ async def analyze(q: SillageRequest, request: Request):
     async with httpx.AsyncClient(
         transport=transport,
         base_url="http://sillage.internal",
-        timeout=180.0
+        timeout=180.0,
+        headers={"x-sillage-api-key": request.headers.get("x-sillage-api-key", "")}
     ) as client:
 
         a1 = agent1_result(q.topic_id, q.country_iso2, q.as_of_month)
@@ -165,7 +166,7 @@ async def analyze(q: SillageRequest, request: Request):
 
     return {
         "schema_version": "sillage_orchestrated_v1",
-        "status": "THREE_AGENTS_EXECUTED",
+        "status": ("PARTIAL_NO_AGENT1_RESULT" if a1.get("execution_mode") == "NO_M1_EVENT_IN_LATEST_CYCLE" else "THREE_AGENTS_EXECUTED"),
         "topic_id": q.topic_id,
         "country_iso2": q.country_iso2,
         "markets_requested": q.markets,
