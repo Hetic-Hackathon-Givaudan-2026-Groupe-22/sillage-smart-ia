@@ -31,3 +31,25 @@ def discovery(limit: int = Query(100, ge=1, le=500)):
                             "prediction_status": "NOT_VALIDATED_FOR_M1_M5"}
                            for payload, observed in rows],
             "human_decision_required": True}
+
+
+@router.post("/discovery/qualify")
+def qualify_candidate(market: str = Query(..., pattern="^(FR|US|JP|KR|AE)$"),
+                      title: str = Query(..., min_length=1, max_length=300)):
+    import os
+    if os.getenv('SILLAGE_ENABLE_DISCOVERY_QUALIFICATION') != '1':
+        raise HTTPException(503, 'Qualification disabled')
+    from sillage_food_qualification import qualify
+    path = data_dir() / "food_browser" / "candidates.sqlite"
+    if not path.is_file():
+        raise HTTPException(404, "Discovery store unavailable")
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        row = db.execute("SELECT payload FROM food_candidates WHERE market=? AND title=? ORDER BY observed_at DESC LIMIT 1", (market,title)).fetchone()
+    if not row:
+        raise HTTPException(404, "Candidate not found")
+    try:
+        result = qualify(title,market)
+    except Exception:
+        raise HTTPException(503, "Local Qwen qualification unavailable")
+    return {"candidate":json.loads(row[0]),"qualification":result,
+            "prediction_status":"NOT_VALIDATED_FOR_M1_M5"}
